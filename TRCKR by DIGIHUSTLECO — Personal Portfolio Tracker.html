@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRCKR by DIGIHUSTLECO — Personal Cent Account Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0E0E10',
+            slatecard: '#17171A',
+            slateelevated: '#1E1E22',
+            hairline: '#28282E',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #0E0E10;
+      --bg-card: #17171A;
+      --border-hairline: #28282E;
+      --chrome-grad: linear-gradient(135deg, #F5F6F8 0%, #9CA0AA 48%, #DCE0E7 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #E5E7EB;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Brushed Chrome Text & Surface Gradients */
+    .chrome-text {
+      background: var(--chrome-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .chrome-btn {
+      background: var(--chrome-grad);
+      color: #0E0E10;
+      box-shadow: 0 4px 18px rgba(220, 224, 231, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .chrome-btn:active {
+      transform: scale(0.985);
+      filter: brightness(0.94);
+    }
+
+    .chrome-pill-active {
+      background: var(--chrome-grad);
+      color: #0E0E10;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .metallic-card {
+      background: linear-gradient(180deg, #1A1A1E 0%, #151518 100%);
+      border: 1px solid #28282E;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .metallic-inset {
+      background: #111114;
+      border: 1px solid #242429;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Boot Screen Progress Animation */
+    @keyframes bootSweep {
+      0% { width: 0%; }
+      65% { width: 78%; }
+      100% { width: 100%; }
+    }
+
+    .boot-bar-fill {
+      background: var(--chrome-grad);
+      animation: bootSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-animate {
+      animation: viewFadeIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-zinc-600 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 1. CUSTOM BOOT LOADING SCREEN (TRCKR by DIGIHUSTLECO)                 -->
+  <!-- ===================================================================== -->
+  <div id="bootScreen" class="fixed inset-0 z-50 bg-[#0D0D0F] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-400">
+    <div class="h-4"></div>
+
+    <div class="flex flex-col items-center text-center">
+      <!-- Minimal Chrome Monogram Mark -->
+      <div class="w-12 h-12 rounded-2xl metallic-card border border-zinc-700/80 flex items-center justify-center mb-5 shadow-2xl">
+        <svg class="w-5 h-5 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M12 7v11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 18h10" stroke-linecap="round" stroke-opacity="0.45"/>
+        </svg>
+      </div>
+
+      <h1 class="text-2xl font-bold tracking-[0.28em] chrome-text uppercase pl-[0.28em]">TRCKR</h1>
+      <p class="text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-500 mt-1.5 pl-[0.24em]">by DIGIHUSTLECO</p>
+
+      <!-- Razor-thin Metallic Progress Bar -->
+      <div class="w-44 h-[2px] bg-zinc-800/90 rounded-full overflow-hidden mt-7">
+        <div class="h-full boot-bar-fill rounded-full"></div>
+      </div>
+    </div>
+
+    <div class="text-[10px] font-mono tracking-[0.18em] text-zinc-600 uppercase">
+      CENT PORTFOLIO TERMINAL
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SLIDE-OVER SIDEBAR NAVIGATION DRAWER (☰)                           -->
+  <!-- ===================================================================== -->
+  <div id="sidebarBackdrop" onclick="closeSidebar()" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"></div>
+
+  <aside id="sidebarDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[272px] bg-[#121215] border-r border-hairline transform -translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between p-5">
+    <div>
+      <!-- Sidebar Brand Header -->
+      <div class="flex items-center justify-between pb-5 mb-5 border-b border-hairline">
+        <div>
+          <div class="text-base font-bold tracking-[0.22em] chrome-text uppercase">TRCKR</div>
+          <div class="text-[10px] font-mono tracking-widest text-zinc-500 mt-0.5">PORTFOLIO TERMINAL</div>
+        </div>
+        <button onclick="closeSidebar()" aria-label="Close Menu" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- 6 Separated Divisions -->
+      <nav class="space-y-1.5" aria-label="Main Divisions">
+        <button onclick="navigateTo('home')" id="nav-home" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="4" width="18" height="18" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+            <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+            <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button onclick="navigateTo('log')" id="nav-log" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="8" x2="12" y2="16" stroke-linecap="round"/>
+            <line x1="8" y1="12" x2="16" y2="12" stroke-linecap="round"/>
+          </svg>
+          <span>Log Execution</span>
+        </button>
+
+        <button onclick="navigateTo('ledger')" id="nav-ledger" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <line x1="8" y1="6" x2="21" y2="6" stroke-linecap="round"/>
+            <line x1="8" y1="12" x2="21" y2="12" stroke-linecap="round"/>
+            <line x1="8" y1="18" x2="21" y2="18" stroke-linecap="round"/>
+            <line x1="3" y1="6" x2="3.01" y2="6" stroke-linecap="round"/>
+            <line x1="3" y1="12" x2="3.01" y2="12" stroke-linecap="round"/>
+            <line x1="3" y1="18" x2="3.01" y2="18" stroke-linecap="round"/>
+          </svg>
+          <span>Execution Ledger</span>
+        </button>
+
+        <button onclick="navigateTo('equity')" id="nav-equity" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 7 22 7 22 13" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Equity Curve</span>
+        </button>
+
+        <button onclick="navigateTo('performance')" id="nav-performance" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <line x1="18" y1="20" x2="18" y2="10" stroke-linecap="round"/>
+            <line x1="12" y1="20" x2="12" y2="4" stroke-linecap="round"/>
+            <line x1="6" y1="20" x2="6" y2="14" stroke-linecap="round"/>
+          </svg>
+          <span>Performance</span>
+        </button>
+
+        <button onclick="navigateTo('system')" id="nav-system" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>System & Data</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Anchored Brand Watermark Footer -->
+    <div class="pt-4 border-t border-hairline flex items-center justify-between">
+      <span class="text-[10px] font-mono tracking-[0.2em] text-zinc-500 uppercase">DIGIHUSTLECO</span>
+      <span class="text-[10px] font-mono text-zinc-600">v2.0</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN APPLICATION SHELL                                             -->
+  <!-- ===================================================================== -->
+  <div class="max-w-[480px] mx-auto px-4 pt-4 pb-10">
+
+    <!-- GLOBAL TOP HEADER BAR (ONLY 3 ITEMS: ☰ Menu, Active Title, ¢ | $ Toggle) -->
+    <header class="flex items-center justify-between mb-5">
+      <button onclick="openSidebar()" aria-label="Open Navigation Menu" class="w-10 h-10 rounded-2xl metallic-card flex items-center justify-center text-zinc-200 hover:text-white active:scale-95 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="7" x2="20" y2="7" stroke-linecap="round"/>
+          <line x1="4" y1="12" x2="16" y2="12" stroke-linecap="round"/>
+          <line x1="4" y1="17" x2="20" y2="17" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="text-center">
+        <h1 id="headerViewTitle" class="text-sm font-bold tracking-[0.2em] chrome-text uppercase pl-[0.2em]">TRCKR</h1>
+      </div>
+
+      <!-- Cents (¢) / USD ($) Unit Switcher Pill -->
+      <div class="metallic-inset rounded-2xl p-1 flex items-center text-xs font-mono" role="group" aria-label="Display Currency Unit">
+        <button id="unitCentBtn" onclick="setDisplayUnit('CENT')" class="px-2.5 py-1.5 rounded-xl transition-all chrome-pill-active">
+          ¢
+        </button>
+        <button id="unitUsdBtn" onclick="setDisplayUnit('USD')" class="px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition-all">
+          $
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 1: HOME (STRICTLY BALANCE & REALIZED PNL CALENDAR ONLY)    -->
+    <!-- =================================================================== -->
+    <main id="view-home" class="view-section view-animate space-y-4">
+
+      <!-- Card A: Capital Summary Card -->
+      <section class="metallic-card rounded-3xl p-5 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zinc-400/25 to-transparent"></div>
+
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Current Equity</span>
+            <div id="homeCurrentEquity" class="text-3xl sm:text-4xl font-bold font-mono tabular-nums chrome-text tracking-tight mt-1">
+              10,000¢
+            </div>
+            <div id="homeSecondaryUnit" class="text-[11px] font-mono tabular-nums text-zinc-500 mt-1">
+              ≈ $100.00 USD
+            </div>
+          </div>
+
+          <div id="homeNetReturnBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-semibold tabular-nums">
+            +0.00%
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-hairline">
+          <!-- Editable Base Capital -->
+          <div class="metallic-inset rounded-2xl px-3.5 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Base Capital</div>
+              <div id="homeBaseCapital" class="text-sm font-mono font-semibold tabular-nums text-zinc-200 mt-0.5">
+                10,000¢
+              </div>
+            </div>
+            <button onclick="openBaseCapitalModal()" aria-label="Modify Base Capital" class="w-8 h-8 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/80 flex items-center justify-center text-zinc-300 hover:text-white transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9" stroke-linecap="round"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Total Realized PnL -->
+          <div class="metallic-inset rounded-2xl px-3.5 py-3">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Realized PnL</div>
+            <div id="homeRealizedPnl" class="text-sm font-mono font-semibold tabular-nums text-emerald-400 mt-0.5">
+              +0¢
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card B: Realized PnL Calendar (Strictly Read-Only Visual Grid) -->
+      <section class="metallic-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-zinc-300">Realized PnL Calendar</h2>
+            <p class="text-[10px] text-zinc-500 mt-0.5">Daily net cent performance</p>
+          </div>
+
+          <div class="flex items-center gap-1 metallic-inset rounded-xl p-1">
+            <button onclick="shiftCalendarMonth(-1)" class="w-7 h-7 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-300" aria-label="Previous Month">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span id="calendarMonthLabel" class="text-xs font-semibold text-zinc-200 px-2 min-w-[88px] text-center">Dec 2026</span>
+            <button onclick="shiftCalendarMonth(1)" class="w-7 h-7 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-300" aria-label="Next Month">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+          <div class="text-[10px] font-semibold text-zinc-500">MON</div>
+          <div class="text-[10px] font-semibold text-zinc-500">TUE</div>
+          <div class="text-[10px] font-semibold text-zinc-500">WED</div>
+          <div class="text-[10px] font-semibold text-zinc-500">THU</div>
+          <div class="text-[10px] font-semibold text-zinc-500">FRI</div>
+          <div class="text-[10px] font-semibold text-zinc-500">SAT</div>
+          <div class="text-[10px] font-semibold text-zinc-500">SUN</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+      </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 2: LOG EXECUTION (DEDICATED FULL-PAGE FORM)                -->
+    <!-- =================================================================== -->
+    <section id="view-log" class="view-section hidden view-animate">
+      <div class="metallic-card rounded-3xl p-5">
+        <div class="mb-4 pb-3 border-b border-hairline">
+          <h2 class="text-xs font-bold uppercase tracking-[0.14em] chrome-text">Record Closed Execution</h2>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Closed positions only — adjusts equity immediately</p>
+        </div>
+
+        <form id="executionForm" onsubmit="handleExecutionSubmit(event)" class="space-y-4">
+          <!-- Quick-Tap Instrument Pills + Custom Input -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Instrument</label>
+              <span class="text-[10px] text-zinc-500">Select or type ticker</span>
+            </div>
+            <div id="logInstrumentPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5"></div>
+            <input
+              type="text"
+              id="logInstrumentInput"
+              required
+              maxlength="16"
+              placeholder="e.g. XAUUSD, NAS100..."
+              oninput="syncLogInstrumentPills(this.value)"
+              class="w-full mt-1.5 px-3.5 py-2.5 rounded-xl metallic-inset text-sm font-mono uppercase text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
+            />
+          </div>
+
+          <!-- Position Bias (LONG / SHORT) & Execution Date -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Position Bias</label>
+              <div class="metallic-inset rounded-xl p-1 grid grid-cols-2 gap-1">
+                <button type="button" id="logBiasLongBtn" onclick="setLogBias('LONG')" class="py-2 rounded-lg text-xs font-bold tracking-wider transition">
+                  LONG
+                </button>
+                <button type="button" id="logBiasShortBtn" onclick="setLogBias('SHORT')" class="py-2 rounded-lg text-xs font-bold tracking-wider transition">
+                  SHORT
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="logDateInput" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Close Date</label>
+              <input
+                type="date"
+                id="logDateInput"
+                required
+                class="w-full px-3 py-2 rounded-xl metallic-inset text-xs font-mono text-zinc-100 focus:outline-none focus:border-zinc-400 h-[42px]"
+              />
+            </div>
+          </div>
+
+          <!-- Realized PnL in Cents + Polarity Toggle -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="logPnlInput" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Realized PnL (Cents ¢)</label>
+              <span id="logUsdPreview" class="text-[11px] font-mono text-zinc-400 tabular-nums">≈ $0.00 USD</span>
+            </div>
+
+            <div class="flex items-stretch gap-2">
+              <button
+                type="button"
+                id="logPolarityBtn"
+                onclick="toggleLogPolarity()"
+                class="px-3.5 rounded-xl font-mono text-xs font-bold tracking-wide border transition flex items-center justify-center shrink-0 min-w-[94px]"
+              >
+                + GAIN
+              </button>
+
+              <div class="relative flex-1">
+                <input
+                  type="number"
+                  id="logPnlInput"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  required
+                  placeholder="250"
+                  oninput="updateLogUsdPreview()"
+                  class="w-full pl-3.5 pr-8 py-3 rounded-xl metallic-inset text-lg font-mono font-bold tabular-nums text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-zinc-500">¢</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Setup / Session Tag -->
+          <div>
+            <label for="logNoteInput" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Setup / Session <span class="text-zinc-600 font-normal">(Optional)</span>
+            </label>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
+              <button type="button" onclick="setLogTag('A+ Setup')" class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700/70 text-[11px] text-zinc-300">A+ Setup</button>
+              <button type="button" onclick="setLogTag('London Session')" class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700/70 text-[11px] text-zinc-300">London</button>
+              <button type="button" onclick="setLogTag('NY Open')" class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700/70 text-[11px] text-zinc-300">NY Open</button>
+              <button type="button" onclick="setLogTag('Liquidity Sweep')" class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700/70 text-[11px] text-zinc-300">Liquidity Sweep</button>
+            </div>
+            <input
+              type="text"
+              id="logNoteInput"
+              maxlength="48"
+              placeholder="Optional execution tag..."
+              class="w-full mt-1 px-3.5 py-2.5 rounded-xl metallic-inset text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
+            />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl chrome-btn font-bold text-xs tracking-[0.12em] uppercase mt-2">
+            RECORD CLOSED EXECUTION
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 3: EXECUTION LEDGER (DEDICATED CLOSED TRADES HISTORY)      -->
+    <!-- =================================================================== -->
+    <section id="view-ledger" class="view-section hidden view-animate space-y-3.5">
+      <div class="metallic-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-zinc-300">Closed Executions</h2>
+            <p class="text-[10px] text-zinc-500 mt-0.5">Filter by instrument, bias, or note</p>
+          </div>
+          <span id="ledgerTotalBadge" class="px-2.5 py-1 rounded-xl bg-zinc-800/90 border border-zinc-700/80 text-[11px] font-mono text-zinc-300 tabular-nums">
+            0 Records
+          </span>
+        </div>
+
+        <!-- Search Input -->
+        <input
+          type="text"
+          id="ledgerSearchInput"
+          oninput="renderLedgerView()"
+          placeholder="Search ticker, date, or setup note..."
+          class="w-full px-3.5 py-2.5 rounded-xl metallic-inset text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-400 mb-2.5"
+        />
+
+        <!-- Bias Filter Pills -->
+        <div class="flex items-center gap-1.5 mb-2">
+          <button onclick="setLedgerBiasFilter('ALL')" id="biasFilter-ALL" class="px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition chrome-pill-active">ALL BIAS</button>
+          <button onclick="setLedgerBiasFilter('LONG')" id="biasFilter-LONG" class="px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition bg-zinc-900 border border-zinc-800 text-zinc-400">LONG</button>
+          <button onclick="setLedgerBiasFilter('SHORT')" id="biasFilter-SHORT" class="px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition bg-zinc-900 border border-zinc-800 text-zinc-400">SHORT</button>
+        </div>
+
+        <!-- Instrument Filter Pills -->
+        <div id="ledgerInstrumentFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      </div>
+
+      <!-- Execution Cards Container -->
+      <div id="ledgerListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 4: EQUITY CURVE (DEDICATED PORTFOLIO GROWTH ANALYTICS)     -->
+    <!-- =================================================================== -->
+    <section id="view-equity" class="view-section hidden view-animate space-y-4">
+      <div class="metallic-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-[0.14em] chrome-text">Equity Progression</h2>
+            <p class="text-[10px] text-zinc-500 mt-0.5">Cumulative closed balance trajectory</p>
+          </div>
+          <span id="equityNetGrowthBadge" class="px-2.5 py-1 rounded-xl font-mono text-xs font-semibold tabular-nums bg-zinc-800 text-zinc-200">
+            +0.00%
+          </span>
+        </div>
+
+        <!-- Full-Width Responsive SVG Equity Curve -->
+        <div class="metallic-inset rounded-2xl p-3 my-3">
+          <div id="equityCurveSvgWrapper" class="w-full h-52"></div>
+        </div>
+
+        <!-- Key Growth & Risk Metrics -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Peak Equity</div>
+            <div id="equityPeakDisplay" class="text-sm font-mono font-bold tabular-nums text-zinc-100 mt-1">10,000¢</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Max Drawdown</div>
+            <div id="equityMaxDdDisplay" class="text-sm font-mono font-bold tabular-nums text-red-400 mt-1">0.00%</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Base Capital</div>
+            <div id="equityBaseDisplay" class="text-sm font-mono font-semibold tabular-nums text-zinc-300 mt-1">10,000¢</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Net Growth</div>
+            <div id="equityNetDeltaDisplay" class="text-sm font-mono font-semibold tabular-nums text-emerald-400 mt-1">+0¢</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 5: PERFORMANCE (1D / 1W / 1M / ALL ANALYTICS HUB)          -->
+    <!-- =================================================================== -->
+    <section id="view-performance" class="view-section hidden view-animate space-y-4">
+      <div class="metallic-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-zinc-300">Timeframe Breakdown</h2>
+          <span id="perfExecutionCount" class="text-[11px] font-mono text-zinc-400 tabular-nums">0 Executions</span>
+        </div>
+
+        <!-- Timeframe Switcher (1D / 1W / 1M / ALL) -->
+        <div class="metallic-inset rounded-2xl p-1 grid grid-cols-4 gap-1 text-xs mb-3">
+          <button onclick="setPerfTimeframe('1D')" id="perf-1D" class="py-2 rounded-xl font-medium text-zinc-400 transition">1D</button>
+          <button onclick="setPerfTimeframe('1W')" id="perf-1W" class="py-2 rounded-xl font-medium text-zinc-400 transition">1W</button>
+          <button onclick="setPerfTimeframe('1M')" id="perf-1M" class="py-2 rounded-xl chrome-pill-active transition">1M</button>
+          <button onclick="setPerfTimeframe('ALL')" id="perf-ALL" class="py-2 rounded-xl font-medium text-zinc-400 transition">ALL</button>
+        </div>
+
+        <!-- Period Stepper -->
+        <div id="perfPeriodStepper" class="flex items-center justify-between metallic-inset rounded-xl px-2 py-1.5 mb-3">
+          <button onclick="shiftPerfPeriod(-1)" class="w-8 h-8 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-300" aria-label="Previous Period">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div id="perfPeriodLabel" class="text-xs font-semibold text-zinc-200 tracking-wide">December 2026</div>
+          <button onclick="shiftPerfPeriod(1)" class="w-8 h-8 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-300" aria-label="Next Period">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Performance Metrics Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Period Realized PnL</div>
+            <div id="perfNetPnl" class="text-base font-mono font-bold tabular-nums text-zinc-100 mt-1">0¢</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Win Rate</div>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="perfWinRate" class="text-base font-mono font-bold tabular-nums text-zinc-100">0.0%</span>
+              <span id="perfRecord" class="text-[11px] font-mono text-zinc-500 tabular-nums">(0W-0L)</span>
+            </div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Profit Factor</div>
+            <div id="perfProfitFactor" class="text-base font-mono font-bold tabular-nums text-zinc-100 mt-1">0.00</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Active Trading Days</div>
+            <div id="perfActiveDays" class="text-base font-mono font-bold tabular-nums text-zinc-100 mt-1">0 Days</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Avg Daily PnL</div>
+            <div id="perfAvgDailyPnl" class="text-sm font-mono font-semibold tabular-nums text-zinc-200 mt-1">0¢</div>
+          </div>
+
+          <div class="metallic-inset rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Best / Worst Day</div>
+            <div class="text-xs font-mono font-semibold tabular-nums mt-1.5 flex items-center gap-1.5">
+              <span id="perfBestDay" class="text-emerald-400">+0¢</span>
+              <span class="text-zinc-600">/</span>
+              <span id="perfWorstDay" class="text-red-400">0¢</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 6: SYSTEM & DATA (INSTRUMENTS, BACKUP, SAMPLE & RESET)     -->
+    <!-- =================================================================== -->
+    <section id="view-system" class="view-section hidden view-animate space-y-4">
+      <!-- Custom Quick-Tap Instruments Manager -->
+      <div class="metallic-card rounded-3xl p-5">
+        <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-zinc-300">Quick-Tap Instruments</h2>
+        <p class="text-[11px] text-zinc-500 mt-0.5 mb-3.5">Customize ticker pills shown in Log Execution</p>
+
+        <form onsubmit="handleAddInstrument(event)" class="flex gap-2 mb-3.5">
+          <input
+            type="text"
+            id="newInstrumentInput"
+            maxlength="14"
+            placeholder="Add symbol (e.g. USDJPY)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl metallic-inset text-xs font-mono uppercase text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
+          />
+          <button type="submit" class="px-4 py-2.5 rounded-xl chrome-btn text-xs font-bold">
+            ADD
+          </button>
+        </form>
+
+        <div id="systemInstrumentChips" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Data Backup & Ledger Controls -->
+      <div class="metallic-card rounded-3xl p-5 space-y-2.5">
+        <div class="mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-zinc-300">Data & Persistence</h2>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Stored locally in browser storage</p>
+        </div>
+
+        <button onclick="exportJsonBackup()" class="w-full py-3 px-4 rounded-2xl metallic-inset hover:border-zinc-500 text-left flex items-center justify-between transition">
+          <div>
+            <div class="text-xs font-semibold text-zinc-200">Export JSON Backup</div>
+            <div class="text-[10px] text-zinc-500">Download full portfolio & execution snapshot</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-300">↓ JSON</span>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-2xl metallic-inset hover:border-zinc-500 text-left flex items-center justify-between cursor-pointer transition">
+          <div>
+            <div class="text-xs font-semibold text-zinc-200">Import JSON Backup</div>
+            <div class="text-[10px] text-zinc-500">Restore from an exported backup file</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-300">↑ FILE</span>
+          <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+
+        <button onclick="promptLoadSampleData()" class="w-full py-3 px-4 rounded-2xl metallic-inset hover:border-zinc-500 text-left flex items-center justify-between transition">
+          <div>
+            <div class="text-xs font-semibold text-zinc-200">Load Demo Executions</div>
+            <div class="text-[10px] text-zinc-500">Populate sample cent-account trades for preview</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-400">DEMO</span>
+        </button>
+
+        <div class="pt-2">
+          <button onclick="promptResetAllData()" class="w-full py-3 px-4 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-semibold text-red-400 transition">
+            Reset All Ledger Data
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <span class="text-[10px] font-mono tracking-[0.24em] text-zinc-600 uppercase">TRCKR by DIGIHUSTLECO</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDIT BASE CAPITAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="baseCapitalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[380px] metallic-card rounded-3xl p-5 border border-zinc-700/90 view-animate">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xs font-bold uppercase tracking-[0.14em] chrome-text">Modify Base Capital</h3>
+        <button onclick="closeBaseCapitalModal()" class="w-8 h-8 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+        Enter your starting Cent Account balance in <strong class="text-zinc-200">cents (¢)</strong>. Example: <span class="font-mono text-zinc-200">10000</span>¢ = <span class="font-mono text-zinc-200">$100.00</span> USD.
+      </p>
+
+      <form onsubmit="handleBaseCapitalSubmit(event)" class="space-y-4">
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <label for="baseCapitalInput" class="uppercase tracking-wider text-zinc-400 font-semibold">Base Capital (¢)</label>
+            <span id="baseCapitalUsdPreview" class="font-mono text-zinc-400">≈ $100.00 USD</span>
+          </div>
+          <div class="relative">
+            <input
+              type="number"
+              id="baseCapitalInput"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              required
+              oninput="updateBaseCapitalPreview()"
+              class="w-full pl-3.5 pr-8 py-3 rounded-xl metallic-inset text-lg font-mono font-bold tabular-nums text-zinc-100 focus:outline-none focus:border-zinc-400"
+            />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-zinc-500">¢</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="closeBaseCapitalModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl chrome-btn text-xs font-bold">
+            Save Capital
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CUSTOM CONFIRMATION DIALOG (ZERO BROWSER alert/confirm)        -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[350px] metallic-card rounded-3xl p-5 border border-zinc-700 view-animate">
+      <h3 id="confirmTitle" class="text-sm font-bold text-zinc-100 mb-1.5">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-zinc-400 leading-relaxed mb-4">Are you sure?</p>
+      <div class="flex gap-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300">
+          Cancel
+        </button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-xs font-bold text-red-300">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist Chrome Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full metallic-card border border-zinc-600 text-xs font-medium text-zinc-100 shadow-2xl">
+    Updated
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'trckr_digihustleco_v2';
+    const DEFAULT_INSTRUMENTS = ['XAUUSD', 'EURUSD', 'GBPUSD', 'NAS100', 'US30', 'BTCUSD'];
+
+    let appState = {
+      baseCapitalCents: 10000,
+      displayUnit: 'CENT', // 'CENT' | 'USD'
+      instruments: [...DEFAULT_INSTRUMENTS],
+      executions: [],
+    };
+
+    // Active Navigation & Filter State
+    let currentView = 'home';
+    let calendarMonthOffset = 0;
+
+    // Log Execution Form State
+    let logFormBias = 'LONG';
+    let logFormPolarity = 1; // +1 for GAIN, -1 for LOSS
+
+    // Execution Ledger Filter State
+    let ledgerBiasFilter = 'ALL';
+    let ledgerInstrumentFilter = 'ALL';
+
+    // Performance Analytics State
+    let perfTimeframe = '1M'; // '1D' | '1W' | '1M' | 'ALL'
+    let perfPeriodOffset = 0;
+
+    let pendingConfirmAction = null;
+
+    function getLocalDateString(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj);
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function createDemoExecutions() {
+      const today = new Date();
+      return [
+        {
+          id: 'trckr-demo-1',
+          instrument: 'XAUUSD',
+          bias: 'LONG',
+          pnlCents: 520,
+          date: getLocalDateString(today),
+          note: 'NY Open Liquidity Sweep',
+          createdAt: Date.now() - 1000 * 60 * 20,
+        },
+        {
+          id: 'trckr-demo-2',
+          instrument: 'EURUSD',
+          bias: 'SHORT',
+          pnlCents: -180,
+          date: getLocalDateString(addDays(today, -1)),
+          note: 'London Session Rejection',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24,
+        },
+        {
+          id: 'trckr-demo-3',
+          instrument: 'XAUUSD',
+          bias: 'LONG',
+          pnlCents: 640,
+          date: getLocalDateString(addDays(today, -2)),
+          note: 'A+ Setup Continuation',
+          createdAt: Date.now() - 1000 * 60 * 60 * 48,
+        },
+        {
+          id: 'trckr-demo-4',
+          instrument: 'NAS100',
+          bias: 'SHORT',
+          pnlCents: 310,
+          date: getLocalDateString(addDays(today, -4)),
+          note: 'Session High Reversal',
+          createdAt: Date.now() - 1000 * 60 * 60 * 96,
+        },
+        {
+          id: 'trckr-demo-5',
+          instrument: 'GBPUSD',
+          bias: 'LONG',
+          pnlCents: -135,
+          date: getLocalDateString(addDays(today, -6)),
+          note: 'Early Entry Stop-Out',
+          createdAt: Date.now() - 1000 * 60 * 60 * 144,
+        },
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          appState = {
+            baseCapitalCents: 10000,
+            displayUnit: 'CENT',
+            instruments: [...DEFAULT_INSTRUMENTS],
+            executions: createDemoExecutions(),
+          };
+          saveState();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        appState = {
+          baseCapitalCents: typeof parsed.baseCapitalCents === 'number' ? parsed.baseCapitalCents : 10000,
+          displayUnit: parsed.displayUnit === 'USD' ? 'USD' : 'CENT',
+          instruments: Array.isArray(parsed.instruments) && parsed.instruments.length
+            ? parsed.instruments
+            : [...DEFAULT_INSTRUMENTS],
+          executions: Array.isArray(parsed.executions) ? parsed.executions : [],
+        };
+      } catch (err) {
+        console.error('Error loading TRCKR state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving TRCKR state:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. FORMATTING HELPERS (CENT ¢ vs USD $)
+    // =========================================================================
+    function formatMoney(centsValue, options = {}) {
+      const { showSign = false } = options;
+      const num = Number(centsValue) || 0;
+      const absVal = Math.abs(num);
+      const sign = num > 0 ? (showSign ? '+' : '') : num < 0 ? '-' : '';
+
+      if (appState.displayUnit === 'USD') {
+        const dollars = absVal / 100;
+        return `${sign}$${dollars.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+      } else {
+        const formatted = Number.isInteger(absVal)
+          ? absVal.toLocaleString('en-US')
+          : absVal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        return `${sign}${formatted}¢`;
+      }
+    }
+
+    function formatCompactCalendarPnl(centsValue) {
+      const num = Number(centsValue) || 0;
+      if (num === 0) return '0';
+      const sign = num > 0 ? '+' : '-';
+      const abs = Math.abs(num);
+
+      if (appState.displayUnit === 'USD') {
+        const usd = abs / 100;
+        if (usd >= 100) return `${sign}$${Math.round(usd)}`;
+        return `${sign}$${usd.toFixed(1)}`;
+      } else {
+        if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(1)}k`;
+        return `${sign}${Math.round(abs)}¢`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._trckrToastTimer);
+      window._trckrToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2100);
+    }
+
+    // =========================================================================
+    // 3. BOOT LOADING SCREEN & SIDEBAR NAVIGATION
+    // =========================================================================
+    function initBootSequence() {
+      const bootEl = document.getElementById('bootScreen');
+      setTimeout(() => {
+        bootEl.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          bootEl.style.display = 'none';
+        }, 420);
+      }, 1250);
+    }
+
+    function openSidebar() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeSidebar() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 240);
+    }
+
+    const VIEW_TITLES = {
+      home: 'TRCKR',
+      log: 'LOG EXECUTION',
+      ledger: 'EXECUTION LEDGER',
+      equity: 'EQUITY CURVE',
+      performance: 'PERFORMANCE',
+      system: 'SYSTEM & DATA',
+    };
+
+    function navigateTo(viewId) {
+      currentView = viewId;
+      closeSidebar();
+
+      // Update Header Title
+      document.getElementById('headerViewTitle').textContent = VIEW_TITLES[viewId] || 'TRCKR';
+
+      // Switch Active View Section
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+      const targetEl = document.getElementById(`view-${viewId}`);
+      if (targetEl) {
+        targetEl.classList.remove('hidden');
+      }
+
+      // Update Sidebar Active State
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        if (btn.id === `nav-${viewId}`) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold tracking-wide transition chrome-pill-active';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-medium tracking-wide text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/80 transition';
+        }
+      });
+
+      // Reset Log Form Defaults when opening Log Execution
+      if (viewId === 'log') {
+        prepareLogExecutionForm();
+      }
+
+      renderActiveView();
+    }
+
+    function setDisplayUnit(unit) {
+      appState.displayUnit = unit;
+      saveState();
+      renderUnitSwitch();
+      renderActiveView();
+    }
+
+    function renderUnitSwitch() {
+      const centBtn = document.getElementById('unitCentBtn');
+      const usdBtn = document.getElementById('unitUsdBtn');
+      if (appState.displayUnit === 'CENT') {
+        centBtn.className = 'px-2.5 py-1.5 rounded-xl transition-all chrome-pill-active';
+        usdBtn.className = 'px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition-all';
+      } else {
+        usdBtn.className = 'px-2.5 py-1.5 rounded-xl transition-all chrome-pill-active';
+        centBtn.className = 'px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition-all';
+      }
+    }
+
+    // =========================================================================
+    // 4. DIVISION 1: HOME (STRICTLY BALANCE & REALIZED PNL CALENDAR)
+    // =========================================================================
+    function renderHomeView() {
+      const totalRealized = appState.executions.reduce((sum, item) => sum + Number(item.pnlCents || 0), 0);
+      const currentEquity = appState.baseCapitalCents + totalRealized;
+      const returnPct = appState.baseCapitalCents > 0 ? (totalRealized / appState.baseCapitalCents) * 100 : 0;
+
+      document.getElementById('homeCurrentEquity').textContent = formatMoney(currentEquity);
+
+      const secondaryEl = document.getElementById('homeSecondaryUnit');
+      if (appState.displayUnit === 'CENT') {
+        const usdVal = (currentEquity / 100).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        secondaryEl.textContent = `≈ $${usdVal} USD Equivalent`;
+      } else {
+        secondaryEl.textContent = `≈ ${Math.round(currentEquity).toLocaleString('en-US')}¢ Cent Balance`;
+      }
+
+      document.getElementById('homeBaseCapital').textContent = formatMoney(appState.baseCapitalCents);
+
+      const pnlEl = document.getElementById('homeRealizedPnl');
+      pnlEl.textContent = formatMoney(totalRealized, { showSign: true });
+      pnlEl.className = `text-sm font-mono font-semibold tabular-nums mt-0.5 ${
+        totalRealized > 0 ? 'text-emerald-400' : totalRealized < 0 ? 'text-red-400' : 'text-zinc-300'
+      }`;
+
+      const badgeEl = document.getElementById('homeNetReturnBadge');
+      const sign = returnPct > 0 ? '+' : '';
+      badgeEl.textContent = `${sign}${returnPct.toFixed(2)}%`;
+      if (returnPct > 0) {
+        badgeEl.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-semibold tabular-nums';
+      } else if (returnPct < 0) {
+        badgeEl.className = 'px-2.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 font-mono text-xs font-semibold tabular-nums';
+      } else {
+        badgeEl.className = 'px-2.5 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono text-xs font-semibold tabular-nums';
+      }
+
+      renderCalendarGrid();
+    }
+
+    function shiftCalendarMonth(delta) {
+      calendarMonthOffset += delta;
+      renderCalendarGrid();
+    }
+
+    function renderCalendarGrid() {
+      const now = new Date();
+      const viewDate = new Date(now.getFullYear(), now.getMonth() + calendarMonthOffset, 1);
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+
+      document.getElementById('calendarMonthLabel').textContent = viewDate.toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      });
+
+      const dailyTotals = {};
+      appState.executions.forEach((tr) => {
+        dailyTotals[tr.date] = (dailyTotals[tr.date] || 0) + Number(tr.pnlCents || 0);
+      });
+
+      const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = getLocalDateString(new Date());
+
+      let html = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        html += `<div class="h-12 rounded-xl bg-zinc-900/25"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hasActivity = Object.prototype.hasOwnProperty.call(dailyTotals, dateStr);
+        const dayPnl = dailyTotals[dateStr] || 0;
+        const isToday = todayStr === dateStr;
+
+        let cellClass = 'h-12 rounded-xl p-1 flex flex-col justify-between border ';
+        let pnlHtml = '';
+
+        if (hasActivity) {
+          if (dayPnl > 0) {
+            cellClass += 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300';
+          } else if (dayPnl < 0) {
+            cellClass += 'bg-red-500/12 border-red-500/35 text-red-300';
+          } else {
+            cellClass += 'bg-zinc-800/80 border-zinc-600 text-zinc-200';
+          }
+          pnlHtml = `<span class="text-[9px] font-mono font-semibold tabular-nums leading-none truncate">${formatCompactCalendarPnl(dayPnl)}</span>`;
+        } else {
+          cellClass += 'bg-[#121215] border-zinc-800/70 text-zinc-500';
+        }
+
+        const dayNumHtml = isToday
+          ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-zinc-200 text-zinc-950 font-bold text-[9px]">${day}</span>`
+          : `<span class="text-[10px] font-mono leading-none">${day}</span>`;
+
+        html += `
+          <div class="${cellClass}">
+            <div class="flex items-center justify-between">${dayNumHtml}</div>
+            <div class="text-right">${pnlHtml}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('calendarGrid').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. DIVISION 2: LOG EXECUTION (DEDICATED CLOSED TRADE FORM)
+    // =========================================================================
+    function prepareLogExecutionForm() {
+      const defaultInst = appState.instruments[0] || 'XAUUSD';
+      document.getElementById('logInstrumentInput').value = defaultInst;
+      renderLogInstrumentPills(defaultInst);
+      setLogBias('LONG');
+      logFormPolarity = 1;
+      renderLogPolarityBtn();
+      document.getElementById('logDateInput').value = getLocalDateString(new Date());
+      document.getElementById('logPnlInput').value = '';
+      document.getElementById('logNoteInput').value = '';
+      updateLogUsdPreview();
+    }
+
+    function renderLogInstrumentPills(activeSymbol) {
+      const container = document.getElementById('logInstrumentPills');
+      const upper = String(activeSymbol || '').trim().toUpperCase();
+      container.innerHTML = appState.instruments
+        .map((sym) => {
+          const isMatch = sym.toUpperCase() === upper;
+          const cls = isMatch
+            ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition chrome-pill-active'
+            : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 transition';
+          return `<button type="button" onclick="selectLogInstrument('${escapeHtml(sym)}')" class="${cls}">${escapeHtml(sym)}</button>`;
+        })
+        .join('');
+    }
+
+    function selectLogInstrument(symbol) {
+      document.getElementById('logInstrumentInput').value = symbol;
+      renderLogInstrumentPills(symbol);
+    }
+
+    function syncLogInstrumentPills(val) {
+      renderLogInstrumentPills(val);
+    }
+
+    function setLogBias(bias) {
+      logFormBias = bias;
+      const longBtn = document.getElementById('logBiasLongBtn');
+      const shortBtn = document.getElementById('logBiasShortBtn');
+      if (bias === 'LONG') {
+        longBtn.className = 'py-2 rounded-lg text-xs font-bold tracking-wider transition chrome-pill-active';
+        shortBtn.className = 'py-2 rounded-lg text-xs font-bold tracking-wider transition text-zinc-400 hover:text-zinc-200';
+      } else {
+        shortBtn.className = 'py-2 rounded-lg text-xs font-bold tracking-wider transition chrome-pill-active';
+        longBtn.className = 'py-2 rounded-lg text-xs font-bold tracking-wider transition text-zinc-400 hover:text-zinc-200';
+      }
+    }
+
+    function toggleLogPolarity() {
+      logFormPolarity = logFormPolarity === 1 ? -1 : 1;
+      renderLogPolarityBtn();
+      updateLogUsdPreview();
+    }
+
+    function renderLogPolarityBtn() {
+      const btn = document.getElementById('logPolarityBtn');
+      if (logFormPolarity === 1) {
+        btn.textContent = '+ GAIN';
+        btn.className = 'px-3.5 rounded-xl font-mono text-xs font-bold tracking-wide border transition flex items-center justify-center shrink-0 min-w-[94px] bg-emerald-500/15 border-emerald-500/40 text-emerald-400';
+      } else {
+        btn.textContent = '- LOSS';
+        btn.className = 'px-3.5 rounded-xl font-mono text-xs font-bold tracking-wide border transition flex items-center justify-center shrink-0 min-w-[94px] bg-red-500/15 border-red-500/40 text-red-400';
+      }
+    }
+
+    function updateLogUsdPreview() {
+      const raw = parseFloat(document.getElementById('logPnlInput').value) || 0;
+      const signedCents = Math.abs(raw) * logFormPolarity;
+      const usd = signedCents / 100;
+      const sign = signedCents > 0 ? '+' : signedCents < 0 ? '-' : '';
+      document.getElementById('logUsdPreview').textContent = `≈ ${sign}$${Math.abs(usd).toFixed(2)} USD`;
+    }
+
+    function setLogTag(tag) {
+      document.getElementById('logNoteInput').value = tag;
+    }
+
+    function handleExecutionSubmit(e) {
+      e.preventDefault();
+      const instrument = document.getElementById('logInstrumentInput').value.trim().toUpperCase() || 'XAUUSD';
+      const date = document.getElementById('logDateInput').value || getLocalDateString(new Date());
+      const rawAmount = parseFloat(document.getElementById('logPnlInput').value);
+
+      if (isNaN(rawAmount)) return;
+
+      const signedCents = Math.round(Math.abs(rawAmount) * logFormPolarity * 100) / 100;
+      const note = document.getElementById('logNoteInput').value.trim();
+
+      appState.executions.unshift({
+        id: `trckr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        instrument,
+        bias: logFormBias,
+        pnlCents: signedCents,
+        date,
+        note,
+        createdAt: Date.now(),
+      });
+
+      saveState();
+      showToast('Closed execution recorded');
+      navigateTo('home');
+    }
+
+    // =========================================================================
+    // 6. DIVISION 3: EXECUTION LEDGER (SEARCHABLE & FILTERABLE HISTORY)
+    // =========================================================================
+    function setLedgerBiasFilter(bias) {
+      ledgerBiasFilter = bias;
+      renderLedgerView();
+    }
+
+    function setLedgerInstrumentFilter(inst) {
+      ledgerInstrumentFilter = inst;
+      renderLedgerView();
+    }
+
+    function renderLedgerView() {
+      // Update Bias Filter Buttons
+      ['ALL', 'LONG', 'SHORT'].forEach((b) => {
+        const btn = document.getElementById(`biasFilter-${b}`);
+        if (b === ledgerBiasFilter) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition chrome-pill-active';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200';
+        }
+      });
+
+      // Build Instrument Filter Pills from distinct logged instruments + defaults
+      const uniqueInstruments = Array.from(
+        new Set(['ALL', ...appState.instruments, ...appState.executions.map((e) => e.instrument)])
+      );
+      document.getElementById('ledgerInstrumentFilters').innerHTML = uniqueInstruments
+        .map((inst) => {
+          const active = inst === ledgerInstrumentFilter;
+          const cls = active
+            ? 'shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold chrome-pill-active'
+            : 'shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200';
+          return `<button onclick="setLedgerInstrumentFilter('${escapeHtml(inst)}')" class="${cls}">${escapeHtml(inst)}</button>`;
+        })
+        .join('');
+
+      const query = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = appState.executions
+        .filter((tr) => {
+          if (ledgerBiasFilter !== 'ALL' && tr.bias !== ledgerBiasFilter) return false;
+          if (ledgerInstrumentFilter !== 'ALL' && tr.instrument !== ledgerInstrumentFilter) return false;
+          if (query) {
+            const hay = `${tr.instrument} ${tr.bias} ${tr.date} ${tr.note || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+      document.getElementById('ledgerTotalBadge').textContent = `${filtered.length} Record${filtered.length === 1 ? '' : 's'}`;
+
+      const container = document.getElementById('ledgerListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="metallic-card rounded-3xl p-8 text-center">
+            <p class="text-xs font-medium text-zinc-400">No matching closed executions found.</p>
+            <p class="text-[11px] text-zinc-600 mt-1">Open the menu (☰) → Log Execution to record trades.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((tr) => {
+          const pnl = Number(tr.pnlCents || 0);
+          const pnlColor = pnl > 0 ? 'text-emerald-400' : pnl < 0 ? 'text-red-400' : 'text-zinc-300';
+          const biasBadge =
+            tr.bias === 'LONG'
+              ? 'bg-zinc-200/10 text-zinc-200 border-zinc-500/40'
+              : 'bg-zinc-800 text-zinc-400 border-zinc-700';
+
+          const noteSpan = tr.note
+            ? `<span class="text-[11px] text-zinc-400 truncate max-w-[165px]">• ${escapeHtml(tr.note)}</span>`
+            : '';
+
+          return `
+            <div class="metallic-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-zinc-100">${escapeHtml(tr.instrument)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${biasBadge}">${tr.bias}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1 text-[11px] font-mono text-zinc-500">
+                  <span>${tr.date}</span>
+                  ${noteSpan}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm font-mono font-bold tabular-nums ${pnlColor}">
+                  ${formatMoney(pnl, { showSign: true })}
+                </span>
+                <button onclick="promptDeleteExecution('${tr.id}')" title="Delete Execution" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-red-500/20 border border-zinc-800 text-zinc-500 hover:text-red-400 flex items-center justify-center transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function promptDeleteExecution(id) {
+      openConfirmModal(
+        'Remove Execution?',
+        'This closed trade will be deleted from your ledger and your equity will recalculate.',
+        () => {
+          appState.executions = appState.executions.filter((e) => e.id !== id);
+          saveState();
+          renderActiveView();
+          showToast('Execution removed');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 7. DIVISION 4: EQUITY CURVE (FULL GROWTH & DRAWDOWN VISUALIZATION)
+    // =========================================================================
+    function renderEquityView() {
+      const sorted = [...appState.executions].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      const points = [appState.baseCapitalCents];
+      let running = appState.baseCapitalCents;
+      let peak = appState.baseCapitalCents;
+      let maxDrawdownPct = 0;
+
+      sorted.forEach((tr) => {
+        running += Number(tr.pnlCents || 0);
+        points.push(running);
+        if (running > peak) {
+          peak = running;
+        }
+        if (peak > 0 && running < peak) {
+          const dd = ((peak - running) / peak) * 100;
+          if (dd > maxDrawdownPct) maxDrawdownPct = dd;
+        }
+      });
+
+      const netDelta = running - appState.baseCapitalCents;
+      const netGrowthPct = appState.baseCapitalCents > 0 ? (netDelta / appState.baseCapitalCents) * 100 : 0;
+
+      document.getElementById('equityPeakDisplay').textContent = formatMoney(peak);
+      document.getElementById('equityMaxDdDisplay').textContent = `-${maxDrawdownPct.toFixed(2)}%`;
+      document.getElementById('equityBaseDisplay').textContent = formatMoney(appState.baseCapitalCents);
+
+      const deltaEl = document.getElementById('equityNetDeltaDisplay');
+      deltaEl.textContent = formatMoney(netDelta, { showSign: true });
+      deltaEl.className = `text-sm font-mono font-semibold tabular-nums mt-1 ${
+        netDelta > 0 ? 'text-emerald-400' : netDelta < 0 ? 'text-red-400' : 'text-zinc-300'
+      }`;
+
+      const badge = document.getElementById('equityNetGrowthBadge');
+      badge.textContent = `${netGrowthPct > 0 ? '+' : ''}${netGrowthPct.toFixed(2)}%`;
+      badge.className = `px-2.5 py-1 rounded-xl font-mono text-xs font-semibold tabular-nums ${
+        netGrowthPct > 0
+          ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-400'
+          : netGrowthPct < 0
+          ? 'bg-red-500/10 border border-red-500/25 text-red-400'
+          : 'bg-zinc-800 text-zinc-300'
+      }`;
+
+      // Build SVG
+      const plotPoints = points.length === 1 ? [points[0], points[0]] : points;
+      const w = 400;
+      const h = 195;
+      const padX = 10;
+      const padY = 18;
+      const minVal = Math.min(...plotPoints);
+      const maxVal = Math.max(...plotPoints);
+      const range = maxVal - minVal || 1;
+
+      const coords = plotPoints.map((val, idx) => {
+        const x = padX + (idx / (plotPoints.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((val - minVal) / range) * (h - padY * 2);
+        return { x, y, val };
+      });
+
+      const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${h} L ${coords[0].x.toFixed(1)} ${h} Z`;
+      const baseY = h - padY - ((appState.baseCapitalCents - minVal) / range) * (h - padY * 2);
+      const last = coords[coords.length - 1];
+      const isPositive = last.val >= appState.baseCapitalCents;
+      const stroke = isPositive ? '#E5E7EB' : '#F87171';
+
+      document.getElementById('equityCurveSvgWrapper').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="trckrEquityGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${isPositive ? '#D4D7DF' : '#F87171'}" stop-opacity="0.26" />
+              <stop offset="100%" stop-color="${isPositive ? '#D4D7DF' : '#F87171'}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${baseY.toFixed(1)}" x2="${w - padX}" y2="${baseY.toFixed(1)}"
+                stroke="#3F3F46" stroke-width="1" stroke-dasharray="4 4" />
+          <path d="${areaPath}" fill="url(#trckrEquityGrad)" />
+          <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.2" fill="#0E0E10" stroke="${stroke}" stroke-width="2.4" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 8. DIVISION 5: PERFORMANCE (1D / 1W / 1M / ALL ANALYTICS)
+    // =========================================================================
+    function setPerfTimeframe(tf) {
+      perfTimeframe = tf;
+      perfPeriodOffset = 0;
+      renderPerformanceView();
+    }
+
+    function shiftPerfPeriod(delta) {
+      perfPeriodOffset += delta;
+      renderPerformanceView();
+    }
+
+    function getPerfBounds(tf, offset) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      if (tf === '1D') {
+        const target = addDays(now, offset);
+        const str = getLocalDateString(target);
+        const label =
+          offset === 0
+            ? `Today (${target.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`
+            : target.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        return { startStr: str, endStr: str, label };
+      }
+
+      if (tf === '1W') {
+        const dayIdx = (now.getDay() + 6) % 7;
+        const mon = addDays(now, -dayIdx + offset * 7);
+        const sun = addDays(mon, 6);
+        const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return {
+          startStr: getLocalDateString(mon),
+          endStr: getLocalDateString(sun),
+          label: `${fmt(mon)} – ${fmt(sun)}`,
+        };
+      }
+
+      if (tf === '1M') {
+        const targetMonth = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const first = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), 1);
+        const last = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0);
+        return {
+          startStr: getLocalDateString(first),
+          endStr: getLocalDateString(last),
+          label: targetMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        };
+      }
+
+      return { startStr: null, endStr: null, label: 'All-Time Performance' };
+    }
+
+    function renderPerformanceView() {
+      ['1D', '1W', '1M', 'ALL'].forEach((tf) => {
+        const btn = document.getElementById(`perf-${tf}`);
+        if (tf === perfTimeframe) {
+          btn.className = 'py-2 rounded-xl chrome-pill-active transition';
+        } else {
+          btn.className = 'py-2 rounded-xl font-medium text-zinc-400 hover:text-zinc-200 transition';
+        }
+      });
+
+      const stepper = document.getElementById('perfPeriodStepper');
+      if (perfTimeframe === 'ALL') {
+        stepper.classList.add('hidden');
+      } else {
+        stepper.classList.remove('hidden');
+      }
+
+      const { startStr, endStr, label } = getPerfBounds(perfTimeframe, perfPeriodOffset);
+      document.getElementById('perfPeriodLabel').textContent = label;
+
+      const filtered = appState.executions.filter((tr) => {
+        if (!startStr || !endStr) return true;
+        return tr.date >= startStr && tr.date <= endStr;
+      });
+
+      const count = filtered.length;
+      document.getElementById('perfExecutionCount').textContent = `${count} Execution${count === 1 ? '' : 's'}`;
+
+      let netPnl = 0;
+      let grossProfit = 0;
+      let grossLoss = 0;
+      let wins = 0;
+      let losses = 0;
+      const dailyMap = {};
+
+      filtered.forEach((tr) => {
+        const pnl = Number(tr.pnlCents || 0);
+        netPnl += pnl;
+        dailyMap[tr.date] = (dailyMap[tr.date] || 0) + pnl;
+        if (pnl > 0) {
+          wins++;
+          grossProfit += pnl;
+        } else if (pnl < 0) {
+          losses++;
+          grossLoss += Math.abs(pnl);
+        }
+      });
+
+      const activeDays = Object.keys(dailyMap).length;
+      const winRate = count > 0 ? (wins / count) * 100 : 0;
+      const pf = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : grossProfit > 0 ? '∞' : '0.00';
+      const avgDaily = activeDays > 0 ? netPnl / activeDays : 0;
+
+      const dayValues = Object.values(dailyMap);
+      const bestDay = dayValues.length ? Math.max(...dayValues) : 0;
+      const worstDay = dayValues.length ? Math.min(...dayValues) : 0;
+
+      const netPnlEl = document.getElementById('perfNetPnl');
+      netPnlEl.textContent = formatMoney(netPnl, { showSign: true });
+      netPnlEl.className = `text-base font-mono font-bold tabular-nums mt-1 ${
+        netPnl > 0 ? 'text-emerald-400' : netPnl < 0 ? 'text-red-400' : 'text-zinc-100'
+      }`;
+
+      document.getElementById('perfWinRate').textContent = `${winRate.toFixed(1)}%`;
+      document.getElementById('perfRecord').textContent = `(${wins}W-${losses}L)`;
+      document.getElementById('perfProfitFactor').textContent = pf;
+      document.getElementById('perfActiveDays').textContent = `${activeDays} Day${activeDays === 1 ? '' : 's'}`;
+
+      const avgEl = document.getElementById('perfAvgDailyPnl');
+      avgEl.textContent = formatMoney(avgDaily, { showSign: true });
+      avgEl.className = `text-sm font-mono font-semibold tabular-nums mt-1 ${
+        avgDaily > 0 ? 'text-emerald-400' : avgDaily < 0 ? 'text-red-400' : 'text-zinc-200'
+      }`;
+
+      document.getElementById('perfBestDay').textContent = formatMoney(bestDay, { showSign: true });
+      document.getElementById('perfWorstDay').textContent = formatMoney(worstDay, { showSign: true });
+    }
+
+    // =========================================================================
+    // 9. DIVISION 6: SYSTEM & DATA (INSTRUMENTS, BACKUP, SAMPLE & RESET)
+    // =========================================================================
+    function renderSystemView() {
+      const container = document.getElementById('systemInstrumentChips');
+      container.innerHTML = appState.instruments
+        .map(
+          (sym) => `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl metallic-inset text-xs font-mono text-zinc-200">
+            <span>${escapeHtml(sym)}</span>
+            <button onclick="removeInstrument('${escapeHtml(sym)}')" class="text-zinc-500 hover:text-red-400 transition" aria-label="Remove ${escapeHtml(sym)}">✕</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function handleAddInstrument(e) {
+      e.preventDefault();
+      const input = document.getElementById('newInstrumentInput');
+      const sym = input.value.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '');
+      if (!sym) return;
+      if (!appState.instruments.includes(sym)) {
+        appState.instruments.push(sym);
+        saveState();
+        renderSystemView();
+        showToast(`${sym} added`);
+      }
+      input.value = '';
+    }
+
+    function removeInstrument(sym) {
+      if (appState.instruments.length <= 1) {
+        showToast('Keep at least 1 instrument');
+        return;
+      }
+      appState.instruments = appState.instruments.filter((i) => i !== sym);
+      saveState();
+      renderSystemView();
+      showToast(`${sym} removed`);
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trckr-digihustleco-${getLocalDateString(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (typeof parsed.baseCapitalCents !== 'number' || !Array.isArray(parsed.executions)) {
+            showToast('Invalid TRCKR backup file');
+            return;
+          }
+          appState = {
+            baseCapitalCents: parsed.baseCapitalCents,
+            displayUnit: parsed.displayUnit === 'USD' ? 'USD' : 'CENT',
+            instruments: Array.isArray(parsed.instruments) && parsed.instruments.length
+              ? parsed.instruments
+              : [...DEFAULT_INSTRUMENTS],
+            executions: parsed.executions,
+          };
+          saveState();
+          renderActiveView();
+          renderUnitSwitch();
+          showToast('Backup restored');
+        } catch (err) {
+          showToast('Failed to read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function promptLoadSampleData() {
+      openConfirmModal(
+        'Load Demo Executions?',
+        'This will replace your current executions with sample cent-account trades.',
+        () => {
+          appState.baseCapitalCents = 10000;
+          appState.executions = createDemoExecutions();
+          saveState();
+          navigateTo('home');
+          showToast('Demo ledger loaded');
+        }
+      );
+    }
+
+    function promptResetAllData() {
+      openConfirmModal(
+        'Reset All Ledger Data?',
+        'All recorded executions will be permanently cleared so you can start fresh.',
+        () => {
+          appState.executions = [];
+          saveState();
+          navigateTo('home');
+          showToast('Ledger cleared');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. MODALS (EDIT BASE CAPITAL & CONFIRMATION)
+    // =========================================================================
+    function openBaseCapitalModal() {
+      const input = document.getElementById('baseCapitalInput');
+      input.value = appState.baseCapitalCents;
+      updateBaseCapitalPreview();
+
+      const modal = document.getElementById('baseCapitalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeBaseCapitalModal() {
+      const modal = document.getElementById('baseCapitalModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateBaseCapitalPreview() {
+      const cents = parseFloat(document.getElementById('baseCapitalInput').value) || 0;
+      document.getElementById('baseCapitalUsdPreview').textContent = `≈ $${(cents / 100).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} USD`;
+    }
+
+    function handleBaseCapitalSubmit(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById('baseCapitalInput').value);
+      if (isNaN(val) || val < 0) return;
+      appState.baseCapitalCents = Math.round(val * 100) / 100;
+      saveState();
+      closeBaseCapitalModal();
+      renderActiveView();
+      showToast('Base capital updated');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    // =========================================================================
+    // 11. MASTER RENDER ROUTER & INIT
+    // =========================================================================
+    function renderActiveView() {
+      if (currentView === 'home') renderHomeView();
+      else if (currentView === 'ledger') renderLedgerView();
+      else if (currentView === 'equity') renderEquityView();
+      else if (currentView === 'performance') renderPerformanceView();
+      else if (currentView === 'system') renderSystemView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderUnitSwitch();
+      navigateTo('home');
+      initBootSequence();
+    });
+  </script>
+</body>
+</html>
