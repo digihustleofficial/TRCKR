@@ -1,0 +1,3355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TRCKR by DIGIHUSTLECO — Personal Portfolio & Execution Terminal</title>
+  <style>
+    :root {
+      --bg-obsidian: #0D0D0F;
+      --bg-surface: #151518;
+      --bg-card: #19191D;
+      --bg-inset: #101013;
+      --border-hairline: #27272D;
+      --border-strong: #383842;
+      --text-primary: #F2F3F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --chrome-grad: linear-gradient(135deg, #FFFFFF 0%, #B4B8C2 48%, #E6E8EE 100%);
+      --green-text: #4ADE80;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.30);
+      --red-text: #F87171;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.30);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* A1: Global 16px floor prevents iOS Safari zoom-on-focus without caret distortion */
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===================================================================== */
+    /* 1. 60FPS GPU-ACCELERATED BOOT SCREEN + PURE CSS AUTO-HIDE FAILSAFE    */
+    /* ===================================================================== */
+    #bootSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #0D0D0F;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      padding-top: max(24px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      user-select: none;
+      cursor: pointer;
+      will-change: opacity, visibility;
+      /* Self-running CSS failsafe guarantees splash auto-dismisses even if JS lags */
+      animation: splashAutoHide 0.42s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards;
+    }
+
+    #bootSplash.boot-fading {
+      animation: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    @keyframes splashAutoHide {
+      0% {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      99% {
+        opacity: 0;
+        visibility: visible;
+        pointer-events: none;
+      }
+      100% {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+
+    .boot-wave-wordmark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.06em;
+      font-size: clamp(3.35rem, 15vw, 5.15rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      line-height: 1;
+    }
+
+    .boot-char {
+      display: inline-block;
+      color: #E5E7EB;
+      background: linear-gradient(180deg, #FFFFFF 0%, #B8BCC6 52%, #7E838F 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transform: scale3d(1, 1, 1);
+      backface-visibility: hidden;
+      will-change: transform, filter;
+      animation: trckrLetterWave 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .boot-char:nth-child(1) { animation-delay: 0.14s; }
+    .boot-char:nth-child(2) { animation-delay: 0.34s; }
+    .boot-char:nth-child(3) { animation-delay: 0.54s; }
+    .boot-char:nth-child(4) { animation-delay: 0.74s; }
+    .boot-char:nth-child(5) { animation-delay: 0.94s; }
+
+    @keyframes trckrLetterWave {
+      0% {
+        transform: scale3d(1, 1, 1);
+        filter: brightness(0.95);
+      }
+      45% {
+        transform: scale3d(1.30, 1.30, 1);
+        filter: brightness(1.32);
+      }
+      100% {
+        transform: scale3d(1, 1, 1);
+        filter: brightness(1);
+      }
+    }
+
+    .boot-video-frame {
+      width: min(76vw, 310px);
+      max-height: 42dvh;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: #0D0D0F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #bootVideo {
+      width: 100%;
+      height: auto;
+      max-height: 42dvh;
+      object-fit: contain;
+      display: block;
+      background-color: #0D0D0F;
+    }
+
+    .boot-subtitle {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.30em;
+      padding-left: 0.30em;
+      text-transform: uppercase;
+      color: #8E929B;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      /* Reveals strictly AFTER the 5-letter TRCKR wave completes (~1.62s) */
+      animation: subtitleSequentialIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.62s forwards;
+    }
+
+    @keyframes subtitleSequentialIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bootSplash {
+        animation: splashAutoHide 0.25s ease 0.8s forwards;
+      }
+      .boot-char {
+        animation: none !important;
+      }
+      .boot-subtitle {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* ===================================================================== */
+    /* 2. CHROME & MONOCHROME DESIGN TOKENS                                  */
+    /* ===================================================================== */
+    .chrome-text {
+      background: var(--chrome-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: #F2F3F5;
+    }
+
+    .chrome-btn {
+      background: var(--chrome-grad);
+      color: #0D0D0F;
+      font-weight: 700;
+      border-radius: 14px;
+      min-height: 44px;
+      box-shadow: 0 4px 16px rgba(226, 228, 233, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .chrome-btn:active {
+      transform: scale(0.98);
+      filter: brightness(0.92);
+    }
+
+    .chrome-pill-active {
+      background: var(--chrome-grad) !important;
+      color: #0D0D0F !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.12);
+    }
+
+    .card {
+      background: linear-gradient(180deg, #1B1B20 0%, #151518 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .inset {
+      background-color: var(--bg-inset);
+      border: 1px solid #222228;
+      border-radius: 14px;
+    }
+
+    /* A1 & A7: Native 16px inputs & unclipped date controls */
+    .field-input {
+      width: 100%;
+      background-color: var(--bg-inset);
+      border: 1px solid #26262D;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 16px;
+      line-height: 1.25;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="date"].field-input {
+      padding: 10px 12px;
+      height: auto;
+      line-height: 1.2;
+      min-height: 44px;
+    }
+
+    .field-input:focus {
+      border-color: #9CA0AA;
+    }
+
+    .field-input::placeholder {
+      color: #52525B;
+    }
+
+    /* A6: Overscroll containment on horizontal pill bars & grids */
+    .scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ===================================================================== */
+    /* 3. APP SHELL & TOP BAR (ALWAYS VISIBLE + SAFE AREAS + 100DVH)         */
+    /* ===================================================================== */
+    #appShell {
+      visibility: visible;
+      opacity: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(44px, calc(env(safe-area-inset-bottom) + 16px));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    /* A4: 44x44px minimum touch target for header & icon controls */
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #18181C;
+      border: 1px solid var(--border-hairline);
+      color: #E4E4E7;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* A4: Compact visual badge with expanded 44x44px hitbox via negative margin */
+    .hit-44 {
+      position: relative;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: -6px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    .hit-44-inner {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #18181C;
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .hit-44:active .hit-44-inner {
+      transform: scale(0.93);
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .unit-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 13px;
+      background: var(--bg-inset);
+      border: 1px solid #24242B;
+    }
+
+    .unit-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .idr-badge {
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg-inset);
+      border: 1px solid #24242B;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #D4D4D8;
+    }
+
+    /* ===================================================================== */
+    /* 4. SLIDE-OVER SIDEBAR DRAWER (A9 NO BLUR JANK + A10 HOVER GUARD)       */
+    /* ===================================================================== */
+    #sidebarBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(7, 7, 9, 0.82);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    #sidebarBackdrop.open {
+      opacity: 1;
+    }
+
+    #sidebarDrawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 950;
+      width: 284px;
+      max-width: 84vw;
+      background: #121215;
+      border-right: 1px solid var(--border-hairline);
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translate3d(-100%, 0, 0);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    #sidebarDrawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:active {
+      background: #1E1E24;
+    }
+
+    /* A10: Prevent sticky :hover states on touch devices */
+    @media (hover: hover) {
+      .nav-btn:hover {
+        background: #1B1B20;
+        color: var(--text-primary);
+      }
+    }
+
+    /* ===================================================================== */
+    /* 5. LAYOUT UTILITIES & COMPONENTS                                      */
+    /* ===================================================================== */
+    .stack-16 > * + * { margin-top: 16px; }
+    .stack-12 > * + * { margin-top: 12px; }
+    .stack-10 > * + * { margin-top: 10px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 15px;
+      background: var(--bg-inset);
+      border: 1px solid #24242B;
+    }
+
+    .seg-tab {
+      min-height: 40px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .label-xs {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pill-chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #131317;
+      border: 1px solid #26262E;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-pos {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+    }
+
+    .badge-neg {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+    }
+
+    .badge-neu {
+      background: #202026;
+      border: 1px solid #303038;
+      color: #D4D4D8;
+    }
+
+    .text-pos { color: var(--green-text); }
+    .text-neg { color: var(--red-text); }
+    .text-neu { color: var(--text-primary); }
+
+    /* Calendar Grid (A6 overscroll containment) */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      overscroll-behavior: contain;
+    }
+
+    .cal-cell {
+      height: 48px;
+      border-radius: 11px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #222228;
+      background: #121215;
+    }
+
+    .cal-cell.empty {
+      background: rgba(20, 20, 24, 0.35);
+      border-color: transparent;
+    }
+
+    .cal-day-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .cal-today-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #E4E4E7;
+      color: #0D0D0F;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .cal-pnl-val {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Annual Heatmap (A6 overscroll containment) */
+    .annual-scroll {
+      overflow-x: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .annual-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+      min-width: max-content;
+      overscroll-behavior: contain;
+    }
+
+    .annual-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: #16161B;
+      border: 1px solid #23232A;
+    }
+
+    /* A8: True circular HTML endpoint dot over equity curve SVG */
+    .equity-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #0D0D0F;
+      border: 2.4px solid #E5E7EB;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* A2, A3, A9: Modals without blur jank, bottom-sheet alignment on mobile */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(7, 7, 9, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #18181C;
+      border: 1px solid #303038;
+      border-radius: 22px;
+      padding: 20px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+    }
+
+    @media (max-width: 480px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 12px;
+      }
+      .modal-box {
+        border-radius: 22px;
+      }
+    }
+
+    /* A2: Toast positioned safely above mobile home indicator */
+    #toastBanner {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #1E1E24;
+      border: 1px solid #3F3F46;
+      font-size: 12px;
+      font-weight: 600;
+      color: #F4F4F5;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- 1. 60FPS BOOT OVERLAY (CSS SEQUENTIAL WAVE + OPTIONAL LOCAL MP4)      -->
+  <!-- ===================================================================== -->
+  <div id="bootSplash" aria-label="TRCKR Loading Screen — Tap to continue">
+    <div id="bootWaveFallback" class="boot-wave-wordmark" aria-hidden="true">
+      <span class="boot-char">T</span>
+      <span class="boot-char">R</span>
+      <span class="boot-char">C</span>
+      <span class="boot-char">K</span>
+      <span class="boot-char">R</span>
+    </div>
+
+    <div id="bootVideoFrame" class="boot-video-frame hidden">
+      <video id="bootVideo" muted playsinline preload="metadata"></video>
+    </div>
+
+    <div id="bootSubtitle" class="boot-subtitle">by DIGIHUSTLECO</div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SLIDE-OVER SIDEBAR NAVIGATION DRAWER                               -->
+  <!-- ===================================================================== -->
+  <div id="sidebarBackdrop" class="hidden"></div>
+
+  <aside id="sidebarDrawer" aria-label="Primary Navigation">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--border-hairline);">
+        <div>
+          <div class="chrome-text" style="font-size:16px;font-weight:800;letter-spacing:0.22em;">TRCKR</div>
+          <div class="mono" style="font-size:10px;letter-spacing:0.14em;color:var(--text-muted);margin-top:2px;">PORTFOLIO TERMINAL</div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="hit-44" aria-label="Close Menu">
+          <span class="hit-44-inner">✕</span>
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-btn" data-nav="home" id="nav-home">
+          <span>◈</span><span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="log" id="nav-log">
+          <span>＋</span><span>Log FX Execution</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="spot-manage" id="nav-spot-manage">
+          <span>❖</span><span>Manage Spot &amp; Reksa Dana</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="ledger" id="nav-ledger">
+          <span>☰</span><span>FX Execution Ledger</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="equity" id="nav-equity">
+          <span>↗</span><span>FX Equity Curve</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="performance" id="nav-performance">
+          <span>▤</span><span>FX Performance</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="system" id="nav-system">
+          <span>⚙</span><span>System &amp; Data</span>
+        </button>
+      </nav>
+    </div>
+
+    <div style="padding-top:14px;border-top:1px solid var(--border-hairline);display:flex;align-items:center;justify-content:space-between;">
+      <span class="mono" style="font-size:10px;letter-spacing:0.22em;color:var(--text-muted);">DIGIHUSTLECO</span>
+      <span class="mono" style="font-size:10px;color:#52525B;">v4.2</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN APPLICATION SHELL (ALWAYS RENDERED IMMEDIATELY)               -->
+  <!-- ===================================================================== -->
+  <div id="appShell">
+
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <button type="button" id="openSidebarBtn" class="icon-btn" aria-label="Open Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="16" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+      <h1 id="headerViewTitle" class="topbar-title chrome-text">TRCKR</h1>
+
+      <div style="min-width:78px;display:flex;justify-content:flex-end;">
+        <div id="fxUnitToggleWrapper" class="unit-switch" role="group" aria-label="FX Unit Switch">
+          <button type="button" id="unitCentBtn" class="unit-btn chrome-pill-active">¢</button>
+          <button type="button" id="unitUsdBtn" class="unit-btn">$</button>
+        </div>
+        <div id="spotCurrencyBadge" class="idr-badge hidden">IDR (Rp)</div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 1: HOME (STRICTLY READ-ONLY FX | SPOT OVERVIEW)            -->
+    <!-- =================================================================== -->
+    <main id="view-home" class="view-section stack-16">
+
+      <!-- Segmented Pill Switcher -->
+      <div class="segmented-2" role="tablist" aria-label="Portfolio Switcher">
+        <button type="button" id="homeTab-FX" class="seg-tab chrome-pill-active" role="tab" aria-selected="true">FX</button>
+        <button type="button" id="homeTab-SPOT" class="seg-tab" role="tab" aria-selected="false">SPOT</button>
+      </div>
+
+      <!-- MODE A: FX CENT ACCOUNT OVERVIEW -->
+      <div id="homeFxContainer" class="stack-16">
+        <!-- Balance Card -->
+        <section class="card" style="padding:20px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div>
+              <div class="label-xs">Current Equity</div>
+              <div id="homeCurrentEquity" class="mono chrome-text" style="font-size:32px;font-weight:800;letter-spacing:-0.02em;margin-top:4px;">11,750¢</div>
+              <div id="homeSecondaryUnit" class="mono" style="font-size:11px;color:var(--text-muted);margin-top:4px;">≈ $117.50 USD Equivalent</div>
+            </div>
+            <div id="homeNetReturnBadge" class="mono badge-pos" style="padding:6px 10px;border-radius:11px;font-size:12px;font-weight:700;">+17.50%</div>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-hairline);">
+            <div class="inset" style="padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="min-width:0;">
+                <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Base Capital</div>
+                <div id="homeBaseCapital" class="mono" style="font-size:13.5px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">10,000¢</div>
+              </div>
+              <button type="button" id="editBaseCapitalBtn" class="hit-44" aria-label="Edit Base Capital">
+                <span class="hit-44-inner">✎</span>
+              </button>
+            </div>
+
+            <div class="inset" style="padding:11px 12px;">
+              <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Realized PnL</div>
+              <div id="homeRealizedPnl" class="mono text-pos" style="font-size:13.5px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">+1,750¢</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Monthly Realized PnL Heatmap Calendar -->
+        <section class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="label-xs" style="color:#D4D4D8;">PnL Heatmap</span>
+                <span id="calendarMonthlyNetBadge" class="mono badge-neu" style="padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;">+0¢</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">3-tier intensity scaled to peak day</div>
+            </div>
+
+            <div class="inset" style="display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:12px;">
+              <button type="button" id="calPrevBtn" class="hit-44" aria-label="Previous Month">
+                <span class="hit-44-inner" style="width:26px;height:26px;border:none;background:transparent;">‹</span>
+              </button>
+              <span id="calendarMonthLabel" class="mono" style="font-size:11.5px;font-weight:700;min-width:72px;text-align:center;">Dec 2026</span>
+              <button type="button" id="calNextBtn" class="hit-44" aria-label="Next Month">
+                <span class="hit-44-inner" style="width:26px;height:26px;border:none;background:transparent;">›</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+          </div>
+
+          <div id="calendarGrid" class="cal-grid"></div>
+
+          <div id="calDayInspectPill" class="inset hidden" style="margin-top:10px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;">
+            <span id="calDayInspectText" class="mono" style="color:var(--text-secondary);">—</span>
+            <button type="button" id="calDayInspectClear" class="mono" style="color:var(--text-muted);font-size:10px;padding:4px 6px;">CLEAR</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-hairline);font-size:10px;color:var(--text-muted);" class="mono">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span>LOSS</span>
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(239,68,68,0.46);border:1px solid rgba(248,113,113,0.7);"></span>
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(239,68,68,0.26);border:1px solid rgba(239,68,68,0.45);"></span>
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);"></span>
+            </div>
+            <span>INTENSITY</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);"></span>
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(16,185,129,0.26);border:1px solid rgba(16,185,129,0.45);"></span>
+              <span style="width:10px;height:10px;border-radius:3px;background:rgba(16,185,129,0.46);border:1px solid rgba(52,211,153,0.7);"></span>
+              <span>GAIN</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- MODE B: SPOT & REKSA DANA OVERVIEW (READ-ONLY IDR Rp) -->
+      <div id="homeSpotContainer" class="stack-16 hidden">
+        <section class="card" style="padding:20px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div>
+              <div class="label-xs">Total Portfolio Value</div>
+              <div id="homeSpotTotalValue" class="mono chrome-text" style="font-size:28px;font-weight:800;letter-spacing:-0.02em;margin-top:4px;">Rp 0</div>
+              <div id="homeSpotHoldingsCount" class="mono" style="font-size:11px;color:var(--text-muted);margin-top:4px;">0 Active Positions</div>
+            </div>
+            <div id="homeSpotReturnBadge" class="mono badge-pos" style="padding:6px 10px;border-radius:11px;font-size:12px;font-weight:700;">+0.00%</div>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-hairline);">
+            <div class="inset" style="padding:11px 12px;">
+              <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Total Invested</div>
+              <div id="homeSpotInvested" class="mono" style="font-size:13px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Rp 0</div>
+            </div>
+
+            <div class="inset" style="padding:11px 12px;">
+              <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Running PnL</div>
+              <div id="homeSpotRunningPnl" class="mono text-pos" style="font-size:13px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">+Rp 0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Allocation -->
+        <section class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="label-xs" style="color:#D4D4D8;">Category Allocation</span>
+            <span class="mono" style="font-size:10px;color:var(--text-muted);">BY MARKET VALUE</span>
+          </div>
+          <div id="spotAllocationBar" style="width:100%;height:10px;border-radius:999px;background:#101013;border:1px solid #24242B;display:flex;gap:2px;padding:2px;overflow:hidden;"></div>
+          <div id="spotAllocationLegend" class="grid-2" style="margin-top:12px;gap:6px 12px;"></div>
+        </section>
+
+        <!-- Read-Only Holdings Snapshot -->
+        <section class="stack-10">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+            <span class="label-xs">Holdings Snapshot</span>
+            <span class="mono" style="font-size:10px;color:#52525B;">READ-ONLY</span>
+          </div>
+          <div id="homeSpotHoldingsList" class="stack-10"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 2: LOG FX EXECUTION (WITH OPTIONAL R-MULTIPLE RISK INPUT)  -->
+    <!-- =================================================================== -->
+    <section id="view-log" class="view-section hidden">
+      <div class="card" style="padding:20px;">
+        <div style="padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border-hairline);">
+          <div class="label-xs chrome-text">Record Closed FX Execution</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Closed positions only — adjusts cent equity immediately</div>
+        </div>
+
+        <form id="executionForm" class="stack-16">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <label for="logInstrumentInput" class="label-xs">Instrument</label>
+              <span style="font-size:10.5px;color:var(--text-muted);">Tap or type ticker</span>
+            </div>
+            <div id="logInstrumentPills" class="scroll-row"></div>
+            <input type="text" id="logInstrumentInput" class="field-input mono" style="margin-top:6px;text-transform:uppercase;" maxlength="16" required placeholder="e.g. XAUUSD, NAS100..." />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="label-xs" style="margin-bottom:6px;">Position Bias</div>
+              <div class="segmented-2" style="padding:3px;">
+                <button type="button" id="logBiasLongBtn" class="seg-tab chrome-pill-active" style="padding:8px 6px;font-size:11px;">LONG</button>
+                <button type="button" id="logBiasShortBtn" class="seg-tab" style="padding:8px 6px;font-size:11px;">SHORT</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="logDateInput" class="label-xs" style="display:block;margin-bottom:6px;">Close Date</label>
+              <input type="date" id="logDateInput" class="field-input mono" required />
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <label for="logPnlInput" class="label-xs">Realized PnL (Cents ¢)</label>
+              <span id="logUsdPreview" class="mono" style="font-size:11px;color:var(--text-secondary);">≈ $0.00 USD</span>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:stretch;">
+              <button type="button" id="logPolarityBtn" class="mono badge-pos" style="min-width:92px;min-height:46px;border-radius:13px;font-size:12px;font-weight:800;">+ GAIN</button>
+              <div style="position:relative;flex:1;">
+                <input type="number" id="logPnlInput" class="field-input mono" style="font-weight:700;padding-right:28px;" inputmode="decimal" step="any" min="0" required placeholder="250" />
+                <span class="mono" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;">¢</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- B: Optional Risk (¢) for R-Multiple & Expectancy -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <label for="logRiskInput" class="label-xs">Risk (¢) <span style="font-weight:400;color:#52525B;">(Optional)</span></label>
+              <span id="logRPreview" class="mono" style="font-size:11px;color:var(--text-muted);">R-Multiple: —</span>
+            </div>
+            <div style="position:relative;">
+              <input type="number" id="logRiskInput" class="field-input mono" style="padding-right:28px;" inputmode="decimal" step="any" min="0" placeholder="Leave blank to skip R tracking" />
+              <span class="mono" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;">¢</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="logNoteInput" class="label-xs" style="display:block;margin-bottom:6px;">Setup / Session <span style="font-weight:400;color:#52525B;">(Optional)</span></label>
+            <div id="logQuickTags" class="scroll-row">
+              <button type="button" class="pill-chip" data-tag="A+ Setup">A+ Setup</button>
+              <button type="button" class="pill-chip" data-tag="London Session">London</button>
+              <button type="button" class="pill-chip" data-tag="NY Open">NY Open</button>
+              <button type="button" class="pill-chip" data-tag="Liquidity Sweep">Liquidity Sweep</button>
+            </div>
+            <input type="text" id="logNoteInput" class="field-input" style="margin-top:6px;" maxlength="48" placeholder="Optional execution tag..." />
+          </div>
+
+          <button type="submit" class="chrome-btn" style="width:100%;padding:14px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">
+            RECORD CLOSED EXECUTION
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 3: MANAGE SPOT & REKSA DANA (IDR Rp)                       -->
+    <!-- =================================================================== -->
+    <section id="view-spot-manage" class="view-section stack-16 hidden">
+      <div class="card" style="padding:20px;">
+        <div style="padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border-hairline);">
+          <div class="label-xs chrome-text">Add Spot / Reksa Dana Position</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Denominated in Indonesian Rupiah (IDR Rp)</div>
+        </div>
+
+        <form id="addSpotForm" class="stack-12">
+          <div>
+            <div class="label-xs" style="margin-bottom:6px;">Asset Category</div>
+            <div class="grid-2" id="spotCategoryPills">
+              <button type="button" data-cat="Reksa Dana" class="spot-cat-btn pill-chip chrome-pill-active" style="padding:9px;text-align:center;">Reksa Dana</button>
+              <button type="button" data-cat="Spot Crypto" class="spot-cat-btn pill-chip" style="padding:9px;text-align:center;">Spot Crypto</button>
+              <button type="button" data-cat="Equities" class="spot-cat-btn pill-chip" style="padding:9px;text-align:center;">Equities</button>
+              <button type="button" data-cat="Cash / Gold" class="spot-cat-btn pill-chip" style="padding:9px;text-align:center;">Cash / Gold</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="spotNameInput" class="label-xs" style="display:block;margin-bottom:6px;">Asset / Fund Name</label>
+            <input type="text" id="spotNameInput" class="field-input" maxlength="42" required placeholder="e.g. Sucorinvest Money Market / BTC" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="spotInvestedInput" class="label-xs" style="display:block;margin-bottom:6px;">Invested (Rp)</label>
+              <input type="number" id="spotInvestedInput" class="field-input mono" inputmode="numeric" step="any" min="0" required placeholder="5000000" />
+            </div>
+            <div>
+              <label for="spotCurrentInput" class="label-xs" style="display:block;margin-bottom:6px;">Current Value (Rp)</label>
+              <input type="number" id="spotCurrentInput" class="field-input mono" inputmode="numeric" step="any" min="0" required placeholder="5185000" />
+            </div>
+          </div>
+
+          <button type="submit" class="chrome-btn" style="width:100%;padding:13px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;">
+            ADD POSITION TO SPOT PORTFOLIO
+          </button>
+        </form>
+      </div>
+
+      <div class="stack-10">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+          <span class="label-xs" style="color:#D4D4D8;">Active Positions</span>
+          <span id="spotManageCountBadge" class="mono" style="font-size:11px;color:var(--text-secondary);">0 Holdings</span>
+        </div>
+        <div id="spotManageList" class="stack-12"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 4: FX EXECUTION LEDGER                                     -->
+    <!-- =================================================================== -->
+    <section id="view-ledger" class="view-section stack-12 hidden">
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div class="label-xs" style="color:#D4D4D8;">Closed Executions</div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">Filter by instrument, bias, or note</div>
+          </div>
+          <span id="ledgerTotalBadge" class="mono badge-neu" style="padding:4px 10px;border-radius:10px;font-size:11px;font-weight:700;">0 Records</span>
+        </div>
+
+        <input type="text" id="ledgerSearchInput" class="field-input" style="margin-bottom:10px;" placeholder="Search ticker, date, or setup note..." />
+
+        <div id="ledgerBiasFilterGroup" style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" data-bias="ALL" id="biasFilter-ALL" class="pill-chip chrome-pill-active">ALL BIAS</button>
+          <button type="button" data-bias="LONG" id="biasFilter-LONG" class="pill-chip">LONG</button>
+          <button type="button" data-bias="SHORT" id="biasFilter-SHORT" class="pill-chip">SHORT</button>
+        </div>
+
+        <div id="ledgerInstrumentFilters" class="scroll-row"></div>
+      </div>
+
+      <div id="ledgerListContainer" class="stack-10"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 5: FX EQUITY CURVE (A8 TRUE CIRCULAR HTML ENDPOINT DOT)    -->
+    <!-- =================================================================== -->
+    <section id="view-equity" class="view-section hidden">
+      <div class="card" style="padding:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div class="label-xs chrome-text">Equity Progression</div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">Cumulative closed balance trajectory</div>
+          </div>
+          <span id="equityNetGrowthBadge" class="mono badge-neu" style="padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;">+0.00%</span>
+        </div>
+
+        <div class="inset" style="padding:12px;margin:12px 0;">
+          <div id="equityCurveSvgWrapper" style="position:relative;width:100%;height:195px;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Peak Equity</div>
+            <div id="equityPeakDisplay" class="mono" style="font-size:14px;font-weight:700;margin-top:4px;">10,000¢</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Max Drawdown</div>
+            <div id="equityMaxDdDisplay" class="mono text-neg" style="font-size:14px;font-weight:700;margin-top:4px;">-0.00%</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Base Capital</div>
+            <div id="equityBaseDisplay" class="mono" style="font-size:14px;font-weight:600;color:#D4D4D8;margin-top:4px;">10,000¢</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Net Growth</div>
+            <div id="equityNetDeltaDisplay" class="mono text-pos" style="font-size:14px;font-weight:700;margin-top:4px;">+0¢</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 6: FX PERFORMANCE + R-MULTIPLE & EXPECTANCY                -->
+    <!-- =================================================================== -->
+    <section id="view-performance" class="view-section stack-16 hidden">
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span class="label-xs" style="color:#D4D4D8;">Timeframe Breakdown</span>
+          <span id="perfExecutionCount" class="mono" style="font-size:11px;color:var(--text-secondary);">0 Executions</span>
+        </div>
+
+        <div id="perfTimeframeGroup" class="inset grid-4" style="padding:4px;margin-bottom:12px;">
+          <button type="button" data-tf="1D" id="perf-1D" class="unit-btn">1D</button>
+          <button type="button" data-tf="1W" id="perf-1W" class="unit-btn">1W</button>
+          <button type="button" data-tf="1M" id="perf-1M" class="unit-btn chrome-pill-active">1M</button>
+          <button type="button" data-tf="ALL" id="perf-ALL" class="unit-btn">ALL</button>
+        </div>
+
+        <div id="perfPeriodStepper" class="inset" style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;margin-bottom:12px;">
+          <button type="button" id="perfPrevBtn" class="hit-44" aria-label="Previous Period">
+            <span class="hit-44-inner" style="width:28px;height:28px;border:none;background:transparent;">‹</span>
+          </button>
+          <div id="perfPeriodLabel" style="font-size:12px;font-weight:700;">December 2026</div>
+          <button type="button" id="perfNextBtn" class="hit-44" aria-label="Next Period">
+            <span class="hit-44-inner" style="width:28px;height:28px;border:none;background:transparent;">›</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Period Realized PnL</div>
+            <div id="perfNetPnl" class="mono" style="font-size:15px;font-weight:800;margin-top:4px;">0¢</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Win Rate</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
+              <span id="perfWinRate" class="mono" style="font-size:15px;font-weight:800;">0.0%</span>
+              <span id="perfRecord" class="mono" style="font-size:11px;color:var(--text-muted);">(0W-0L)</span>
+            </div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Profit Factor</div>
+            <div id="perfProfitFactor" class="mono" style="font-size:15px;font-weight:800;margin-top:4px;">0.00</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Active Trading Days</div>
+            <div id="perfActiveDays" class="mono" style="font-size:15px;font-weight:800;margin-top:4px;">0 Days</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Avg Daily PnL</div>
+            <div id="perfAvgDailyPnl" class="mono" style="font-size:13.5px;font-weight:700;margin-top:4px;">0¢</div>
+          </div>
+
+          <div class="inset" style="padding:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Best / Worst Day</div>
+            <div class="mono" style="font-size:12px;font-weight:700;margin-top:6px;">
+              <span id="perfBestDay" class="text-pos">+0¢</span>
+              <span style="color:#52525B;"> / </span>
+              <span id="perfWorstDay" class="text-neg">0¢</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- B: R-Multiple & Expectancy Strip -->
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span class="label-xs" style="color:#D4D4D8;">R-Multiple &amp; Expectancy</span>
+            <span id="perfRSampleFootnote" class="mono" style="font-size:10px;color:var(--text-muted);">R stats: 0 of 0 trades</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="inset" style="padding:12px;">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Expectancy (R)</div>
+              <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
+                <span id="perfExpectancyR" class="mono" style="font-size:15px;font-weight:800;">—</span>
+                <span id="perfAvgR" class="mono" style="font-size:10.5px;color:var(--text-muted);">(Avg —)</span>
+              </div>
+            </div>
+
+            <div class="inset" style="padding:12px;">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Avg Win / Loss R</div>
+              <div class="mono" style="font-size:12px;font-weight:700;margin-top:6px;">
+                <span id="perfAvgWinR" class="text-pos">—</span>
+                <span style="color:#52525B;"> / </span>
+                <span id="perfAvgLossR" class="text-neg">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rolling 26-Week Annual Consistency Heatmap -->
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div class="label-xs" style="color:#D4D4D8;">Annual Consistency Heatmap</div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">Rolling 26-week FX execution cadence</div>
+          </div>
+          <span id="annualConsistencyActiveCount" class="mono" style="font-size:11px;color:var(--text-secondary);">0 Active Days</span>
+        </div>
+
+        <div class="inset annual-scroll" style="padding:12px;">
+          <div id="annualHeatmapGrid" class="annual-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DIVISION 7: SYSTEM & DATA                                           -->
+    <!-- =================================================================== -->
+    <section id="view-system" class="view-section stack-16 hidden">
+      <div class="card" style="padding:20px;">
+        <div class="label-xs" style="color:#D4D4D8;">Quick-Tap Instruments</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;margin-bottom:14px;">Customize ticker pills shown in Log FX Execution</div>
+
+        <form id="addInstrumentForm" style="display:flex;gap:8px;margin-bottom:14px;">
+          <input type="text" id="newInstrumentInput" class="field-input mono" style="text-transform:uppercase;" maxlength="14" placeholder="Add symbol (e.g. USDJPY)" />
+          <button type="submit" class="chrome-btn" style="padding:0 16px;font-size:12px;flex-shrink:0;">ADD</button>
+        </form>
+
+        <div id="systemInstrumentChips" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+
+      <div class="card stack-10" style="padding:20px;">
+        <div style="margin-bottom:4px;">
+          <div class="label-xs" style="color:#D4D4D8;">Data &amp; Persistence</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Stored locally with sandbox memory fallback</div>
+        </div>
+
+        <label class="inset" style="width:100%;min-height:48px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;">Custom Boot Video (1000007331.mp4)</div>
+            <div id="bootVideoSourceLabel" style="font-size:10.5px;color:var(--text-muted);">Using 60fps CSS wave (tap to preview local MP4)</div>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:#D4D4D8;">▶ MP4</span>
+          <input type="file" id="localBootVideoInput" accept="video/mp4,video/webm,video/*" class="hidden" />
+        </label>
+
+        <button type="button" id="exportBackupBtn" class="inset" style="width:100%;min-height:48px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left;">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;">Export JSON Backup</div>
+            <div style="font-size:10.5px;color:var(--text-muted);">Download FX &amp; Spot portfolio snapshot</div>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:#D4D4D8;">↓ JSON</span>
+        </button>
+
+        <label class="inset" style="width:100%;min-height:48px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;">Import JSON Backup</div>
+            <div style="font-size:10.5px;color:var(--text-muted);">Restore ledger from saved JSON file</div>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:#D4D4D8;">↑ JSON</span>
+          <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button type="button" id="loadSampleDataBtn" class="inset" style="width:100%;min-height:48px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left;">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;">Load Demo Portfolios</div>
+            <div style="font-size:10.5px;color:var(--text-muted);">Populate sample FX cent trades &amp; Spot holdings</div>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:var(--text-secondary);">DEMO</span>
+        </button>
+
+        <button type="button" id="resetAllDataBtn" class="badge-neg" style="width:100%;min-height:46px;padding:12px 14px;border-radius:14px;font-size:12px;font-weight:700;margin-top:6px;">
+          Clear Sample / Reset All Data
+        </button>
+      </div>
+
+      <div style="text-align:center;padding-top:6px;">
+        <span class="mono" style="font-size:10px;letter-spacing:0.24em;color:#52525B;">TRCKR BY DIGIHUSTLECO</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: EDIT FX BASE CAPITAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="baseCapitalModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="label-xs chrome-text">Modify FX Base Capital</div>
+        <button type="button" id="closeBaseModalBtn" class="hit-44" aria-label="Close Modal">
+          <span class="hit-44-inner">✕</span>
+        </button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin:0 0 14px;">
+        Adjust your starting cent account capital. Current Equity and Return % update immediately.
+      </p>
+
+      <form id="baseCapitalForm" class="stack-16">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <label for="baseCapitalInput" class="label-xs">Base Capital (Cents ¢)</label>
+            <span id="baseCapitalUsdPreview" class="mono" style="font-size:11px;color:var(--text-secondary);">≈ $100.00 USD</span>
+          </div>
+          <div style="position:relative;">
+            <input type="number" id="baseCapitalInput" class="field-input mono" style="font-weight:700;padding-right:28px;" inputmode="decimal" step="any" min="0" required />
+            <span class="mono" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);">¢</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="cancelBaseModalBtn" style="min-height:44px;padding:11px;border-radius:13px;background:#26262E;font-size:12px;font-weight:600;color:#D4D4D8;">Cancel</button>
+          <button type="submit" class="chrome-btn" style="padding:11px;font-size:12px;">Save Capital</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SPOT UPDATE VALUE / TOP UP                                   -->
+  <!-- ===================================================================== -->
+  <div id="spotActionModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div id="spotActionTitle" class="label-xs chrome-text">Update Valuation</div>
+        <button type="button" id="closeSpotModalBtn" class="hit-44" aria-label="Close Modal">
+          <span class="hit-44-inner">✕</span>
+        </button>
+      </div>
+      <p id="spotActionSubtitle" style="font-size:12px;color:var(--text-secondary);margin:0 0 14px;">
+        Enter updated amount in IDR (Rp).
+      </p>
+
+      <form id="spotActionForm" class="stack-16">
+        <div>
+          <label id="spotActionInputLabel" for="spotActionInput" class="label-xs" style="display:block;margin-bottom:6px;">New Current Value (Rp)</label>
+          <div style="position:relative;">
+            <span class="mono" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:12px;">Rp</span>
+            <input type="number" id="spotActionInput" class="field-input mono" style="font-weight:700;padding-left:34px;" inputmode="numeric" step="any" min="0" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="cancelSpotModalBtn" style="min-height:44px;padding:11px;border-radius:13px;background:#26262E;font-size:12px;font-weight:600;color:#D4D4D8;">Cancel</button>
+          <button type="submit" class="chrome-btn" style="padding:11px;font-size:12px;">Apply Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG                                   -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div id="confirmTitle" style="font-size:14px;font-weight:700;margin-bottom:6px;">Confirm Action</div>
+      <p id="confirmMessage" style="font-size:12px;color:var(--text-secondary);margin:0 0 16px;">Are you sure?</p>
+      <div class="grid-2">
+        <button type="button" id="cancelConfirmBtn" style="min-height:44px;padding:10px;border-radius:12px;background:#26262E;font-size:12px;font-weight:600;color:#D4D4D8;">Cancel</button>
+        <button type="button" id="confirmActionBtn" class="badge-neg" style="min-height:44px;padding:10px;border-radius:12px;font-size:12px;font-weight:700;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden">Updated</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'trckr_digihustleco_v4_2';
+      var SPOT_CATEGORIES = ['Reksa Dana', 'Spot Crypto', 'Equities', 'Cash / Gold'];
+
+      // =====================================================================
+      // 1. SANDBOX-PROOF STORAGE WRAPPER (PREVENTS SecurityError ON WEBVIEW)
+      // =====================================================================
+      var memoryStore = {};
+      var safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        setItem: function (key, val) {
+          memoryStore[key] = String(val);
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch (e) {
+            // Silently fall back to in-memory storage in sandboxed webviews
+          }
+        },
+        removeItem: function (key) {
+          delete memoryStore[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            // Ignore in sandboxed webviews
+          }
+        }
+      };
+
+      var currentView = 'home';
+      var homeMode = 'FX';
+      var calendarMonthOffset = 0;
+      var selectedCalendarDate = null;
+      var logFormBias = 'LONG';
+      var logFormPolarity = 1;
+      var selectedSpotCategory = 'Reksa Dana';
+      var activeSpotModalHoldingId = null;
+      var activeSpotModalActionType = 'UPDATE_VALUE';
+      var ledgerBiasFilter = 'ALL';
+      var ledgerInstrumentFilter = 'ALL';
+      var ledgerSearchDebounceTimer = null;
+      var perfTimeframe = '1M';
+      var perfPeriodOffset = 0;
+      var pendingConfirmAction = null;
+      var toastTimer = null;
+      var customBootVideoUrl = null;
+      var appState = null;
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLocalDateString(dateObj) {
+        var d = dateObj instanceof Date ? dateObj : new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function addDays(dateObj, deltaDays) {
+        var copy = new Date(dateObj.getTime());
+        copy.setDate(copy.getDate() + deltaDays);
+        return copy;
+      }
+
+      function computeRMultiple(pnlCents, riskCents) {
+        var p = Number(pnlCents);
+        var r = Number(riskCents);
+        if (!Number.isFinite(p) || !Number.isFinite(r) || r <= 0) return null;
+        return Math.round((p / r) * 100) / 100;
+      }
+
+      function formatRValue(rVal, showSign) {
+        var num = Number(rVal);
+        if (!Number.isFinite(num)) return '—';
+        var sign = '';
+        if (showSign) {
+          if (num > 0) sign = '+';
+          else if (num < 0) sign = '-';
+        } else if (num < 0) {
+          sign = '-';
+        }
+        return sign + Math.abs(num).toFixed(2) + 'R';
+      }
+
+      function formatMoney(cents, showPlus) {
+        var c = Number(cents) || 0;
+        var sign = '';
+        if (showPlus) {
+          if (c > 0) sign = '+';
+          else if (c < 0) sign = '-';
+        } else if (c < 0) {
+          sign = '-';
+        }
+
+        var absCents = Math.abs(c);
+        if (appState && appState.displayUnit === 'USD') {
+          var usd = absCents / 100;
+          return sign + '$' + usd.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        }
+
+        var roundedCents = Math.round(absCents * 100) / 100;
+        var hasDec = Math.abs(roundedCents % 1) > 0.001;
+        return sign + roundedCents.toLocaleString('en-US', {
+          minimumFractionDigits: hasDec ? 2 : 0,
+          maximumFractionDigits: hasDec ? 2 : 0
+        }) + '¢';
+      }
+
+      function formatCompactCalendarPnl(cents) {
+        var c = Number(cents) || 0;
+        var sign = c > 0 ? '+' : c < 0 ? '-' : '';
+        var absVal = appState && appState.displayUnit === 'USD' ? Math.abs(c) / 100 : Math.abs(c);
+        var prefix = appState && appState.displayUnit === 'USD' ? '$' : '';
+        var suffix = appState && appState.displayUnit === 'USD' ? '' : '¢';
+
+        if (absVal >= 1000000) {
+          return sign + prefix + (absVal / 1000000).toFixed(1) + 'M' + suffix;
+        }
+        if (absVal >= 1000) {
+          return sign + prefix + (absVal / 1000).toFixed(1) + 'k' + suffix;
+        }
+        if (appState && appState.displayUnit === 'USD') {
+          return sign + '$' + absVal.toFixed(2);
+        }
+        return sign + Math.round(absVal) + '¢';
+      }
+
+      function formatIdr(amount, showPlus) {
+        var n = Number(amount) || 0;
+        var sign = '';
+        if (showPlus) {
+          if (n > 0) sign = '+';
+          else if (n < 0) sign = '-';
+        } else if (n < 0) {
+          sign = '-';
+        }
+        return sign + 'Rp ' + Math.round(Math.abs(n)).toLocaleString('id-ID');
+      }
+
+      function showToast(message) {
+        var toast = byId('toastBanner');
+        if (!toast) return;
+        toast.textContent = String(message || '');
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 2400);
+      }
+
+      window.addEventListener('error', function (e) {
+        if (e && e.message) showToast('⚠ ' + e.message);
+      });
+
+      window.addEventListener('unhandledrejection', function (e) {
+        var reason = e && e.reason;
+        var msg = reason && reason.message ? reason.message : String(reason || '');
+        if (msg) showToast('⚠ ' + msg);
+      });
+
+      // =====================================================================
+      // 2. STATE HYDRATION & DEFAULT DATA
+      // =====================================================================
+      function createDemoExecutions() {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return [
+          {
+            id: 'demo-fx-1',
+            instrument: 'XAUUSD',
+            bias: 'LONG',
+            pnlCents: 640,
+            riskCents: 250,
+            rMultiple: 2.56,
+            date: getLocalDateString(today),
+            note: 'NY Open Sweep',
+            createdAt: Date.now() - 1000 * 60 * 30
+          },
+          {
+            id: 'demo-fx-2',
+            instrument: 'NAS100',
+            bias: 'SHORT',
+            pnlCents: -220,
+            riskCents: 220,
+            rMultiple: -1.0,
+            date: getLocalDateString(addDays(today, -1)),
+            note: 'London Session',
+            createdAt: Date.now() - 1000 * 60 * 60 * 24
+          },
+          {
+            id: 'demo-fx-3',
+            instrument: 'EURUSD',
+            bias: 'LONG',
+            pnlCents: 410,
+            riskCents: null,
+            rMultiple: null,
+            date: getLocalDateString(addDays(today, -3)),
+            note: 'A+ Setup',
+            createdAt: Date.now() - 1000 * 60 * 60 * 72
+          },
+          {
+            id: 'demo-fx-4',
+            instrument: 'BTCUSD',
+            bias: 'LONG',
+            pnlCents: 920,
+            riskCents: 400,
+            rMultiple: 2.3,
+            date: getLocalDateString(addDays(today, -6)),
+            note: 'Liquidity Sweep',
+            createdAt: Date.now() - 1000 * 60 * 60 * 144
+          }
+        ];
+      }
+
+      function createDemoSpotHoldings() {
+        return [
+          {
+            id: 'demo-spot-1',
+            name: 'Sucorinvest Money Market Fund',
+            category: 'Reksa Dana',
+            investedIdr: 5000000,
+            currentValueIdr: 5185000,
+            updatedAt: Date.now() - 86400000
+          },
+          {
+            id: 'demo-spot-2',
+            name: 'Bitcoin (Spot)',
+            category: 'Spot Crypto',
+            investedIdr: 3500000,
+            currentValueIdr: 3890000,
+            updatedAt: Date.now() - 43200000
+          }
+        ];
+      }
+
+      function getDefaultState() {
+        return {
+          baseCapitalCents: 10000,
+          displayUnit: 'CENT',
+          instruments: ['XAUUSD', 'EURUSD', 'GBPUSD', 'NAS100', 'US30', 'BTCUSD'],
+          executions: createDemoExecutions(),
+          spotHoldings: createDemoSpotHoldings()
+        };
+      }
+
+      function sanitizeState(raw) {
+        var def = getDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        var rawBase = Number(raw.baseCapitalCents);
+        var baseCapitalCents = Number.isFinite(rawBase) && rawBase >= 0 ? rawBase : def.baseCapitalCents;
+        var displayUnit = raw.displayUnit === 'USD' ? 'USD' : 'CENT';
+
+        var instruments = Array.isArray(raw.instruments)
+          ? raw.instruments
+              .map(function (s) { return String(s || '').trim().toUpperCase(); })
+              .filter(function (s, idx, arr) { return s.length > 0 && arr.indexOf(s) === idx; })
+          : [];
+        if (instruments.length === 0) instruments = def.instruments.slice();
+
+        var executions = Array.isArray(raw.executions)
+          ? raw.executions
+              .filter(function (item) { return item && typeof item === 'object'; })
+              .map(function (item, idx) {
+                var pnl = Number(item.pnlCents);
+                var safePnl = Number.isFinite(pnl) ? pnl : 0;
+                var rawRisk = Number(item.riskCents);
+                var safeRisk = Number.isFinite(rawRisk) && rawRisk > 0 ? rawRisk : null;
+                var rawR = Number(item.rMultiple);
+                var safeR = safeRisk !== null
+                  ? computeRMultiple(safePnl, safeRisk)
+                  : (Number.isFinite(rawR) ? Math.round(rawR * 100) / 100 : null);
+
+                return {
+                  id: String(item.id || ('fx-' + idx + '-' + Date.now())),
+                  instrument: String(item.instrument || 'XAUUSD').trim().toUpperCase() || 'XAUUSD',
+                  bias: item.bias === 'SHORT' ? 'SHORT' : 'LONG',
+                  pnlCents: safePnl,
+                  riskCents: safeRisk,
+                  rMultiple: safeR,
+                  date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ''))
+                    ? String(item.date)
+                    : getLocalDateString(new Date()),
+                  note: String(item.note || '').trim(),
+                  createdAt: Number.isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
+                };
+              })
+          : [];
+
+        var spotHoldings = Array.isArray(raw.spotHoldings)
+          ? raw.spotHoldings
+              .filter(function (h) { return h && typeof h === 'object'; })
+              .map(function (h, idx) {
+                var inv = Number(h.investedIdr);
+                var cur = Number(h.currentValueIdr);
+                return {
+                  id: String(h.id || ('spot-' + idx + '-' + Date.now())),
+                  name: String(h.name || 'Unnamed Asset').trim() || 'Unnamed Asset',
+                  category: SPOT_CATEGORIES.indexOf(h.category) !== -1 ? h.category : 'Reksa Dana',
+                  investedIdr: Number.isFinite(inv) && inv >= 0 ? inv : 0,
+                  currentValueIdr: Number.isFinite(cur) && cur >= 0 ? cur : 0,
+                  updatedAt: Number.isFinite(Number(h.updatedAt)) ? Number(h.updatedAt) : Date.now()
+                };
+              })
+          : [];
+
+        return {
+          baseCapitalCents: baseCapitalCents,
+          displayUnit: displayUnit,
+          instruments: instruments,
+          executions: executions,
+          spotHoldings: spotHoldings
+        };
+      }
+
+      function loadState() {
+        try {
+          var rawStr = safeStorage.getItem(STORAGE_KEY);
+          if (!rawStr) {
+            appState = getDefaultState();
+            saveState();
+            return;
+          }
+          appState = sanitizeState(JSON.parse(rawStr));
+        } catch (err) {
+          appState = getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          // Safe fallback handled by safeStorage
+        }
+      }
+
+      // =====================================================================
+      // 3. BOOT SPLASH (60FPS CSS WAVE + OPTIONAL LOCAL VIDEO + AUTO-HIDE)
+      // =====================================================================
+      function initBootSequence() {
+        var splash = byId('bootSplash');
+        if (!splash) return;
+
+        var dismissed = false;
+        function dismissSplash() {
+          if (dismissed) return;
+          dismissed = true;
+          splash.classList.add('boot-fading');
+          setTimeout(function () {
+            if (splash) splash.style.display = 'none';
+          }, 340);
+        }
+
+        // Tap anywhere on splash to skip immediately
+        splash.addEventListener('click', dismissSplash, { once: true });
+
+        // Primary JS dismissal timer synced right after sequential subtitle reveal
+        setTimeout(dismissSplash, 2550);
+      }
+
+      function playCustomBootPreview(videoUrl, labelName) {
+        var splash = byId('bootSplash');
+        var waveFallback = byId('bootWaveFallback');
+        var videoFrame = byId('bootVideoFrame');
+        var video = byId('bootVideo');
+        var label = byId('bootVideoSourceLabel');
+
+        if (label && labelName) {
+          label.textContent = 'Active clip: ' + labelName;
+        }
+        if (!splash || !videoFrame || !video) return;
+
+        waveFallback.classList.add('hidden');
+        videoFrame.classList.remove('hidden');
+        video.src = videoUrl;
+        video.currentTime = 0;
+
+        splash.classList.remove('boot-fading');
+        splash.style.display = 'flex';
+        splash.style.opacity = '1';
+        splash.style.visibility = 'visible';
+        splash.style.pointerEvents = 'auto';
+        splash.style.animation = 'none';
+
+        var finished = false;
+        function endPreview() {
+          if (finished) return;
+          finished = true;
+          splash.classList.add('boot-fading');
+          setTimeout(function () {
+            splash.style.display = 'none';
+          }, 340);
+        }
+
+        splash.addEventListener('click', endPreview, { once: true });
+        video.addEventListener('ended', endPreview, { once: true });
+        video.addEventListener('error', endPreview, { once: true });
+        setTimeout(endPreview, 4200);
+
+        try {
+          var p = video.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(endPreview);
+          }
+        } catch (err) {
+          endPreview();
+        }
+      }
+
+      function handleLocalBootVideoSelect(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          if (customBootVideoUrl && customBootVideoUrl.indexOf('blob:') === 0) {
+            URL.revokeObjectURL(customBootVideoUrl);
+          }
+          customBootVideoUrl = URL.createObjectURL(file);
+          playCustomBootPreview(customBootVideoUrl, file.name);
+        } catch (err) {
+          showToast('Unable to load video file');
+        }
+        e.target.value = '';
+      }
+
+      // =====================================================================
+      // 4. SIDEBAR & NAVIGATION
+      // =====================================================================
+      var VIEW_TITLES = {
+        home: 'TRCKR',
+        log: 'LOG FX',
+        'spot-manage': 'SPOT & FUND',
+        ledger: 'FX LEDGER',
+        equity: 'EQUITY CURVE',
+        performance: 'PERFORMANCE',
+        system: 'SYSTEM'
+      };
+
+      function openSidebar() {
+        var backdrop = byId('sidebarBackdrop');
+        var drawer = byId('sidebarDrawer');
+        if (!backdrop || !drawer) return;
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(function () {
+          backdrop.classList.add('open');
+          drawer.classList.add('open');
+        });
+      }
+
+      function closeSidebar() {
+        var backdrop = byId('sidebarBackdrop');
+        var drawer = byId('sidebarDrawer');
+        if (!backdrop || !drawer) return;
+        backdrop.classList.remove('open');
+        drawer.classList.remove('open');
+        setTimeout(function () {
+          backdrop.classList.add('hidden');
+        }, 230);
+      }
+
+      function navigateTo(viewId) {
+        currentView = viewId;
+        closeSidebar();
+
+        var sections = document.querySelectorAll('.view-section');
+        for (var i = 0; i < sections.length; i++) {
+          sections[i].classList.add('hidden');
+        }
+
+        var targetEl = byId('view-' + viewId);
+        if (targetEl) targetEl.classList.remove('hidden');
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          navBtns[j].classList.remove('chrome-pill-active');
+        }
+        var activeNav = byId('nav-' + viewId);
+        if (activeNav) activeNav.classList.add('chrome-pill-active');
+
+        byId('headerViewTitle').textContent = VIEW_TITLES[viewId] || 'TRCKR';
+        updateHeaderUnitVisibility();
+
+        if (viewId === 'log') prepareLogView();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function updateHeaderUnitVisibility() {
+        var fxToggle = byId('fxUnitToggleWrapper');
+        var spotBadge = byId('spotCurrencyBadge');
+        if (!fxToggle || !spotBadge) return;
+
+        var isSpotContext = (currentView === 'home' && homeMode === 'SPOT') || currentView === 'spot-manage';
+        if (isSpotContext) {
+          fxToggle.classList.add('hidden');
+          spotBadge.classList.remove('hidden');
+        } else {
+          fxToggle.classList.remove('hidden');
+          spotBadge.classList.add('hidden');
+        }
+      }
+
+      function setDisplayUnit(unit) {
+        appState.displayUnit = unit === 'USD' ? 'USD' : 'CENT';
+        saveState();
+        renderUnitSwitch();
+        renderApp();
+      }
+
+      function renderUnitSwitch() {
+        var centBtn = byId('unitCentBtn');
+        var usdBtn = byId('unitUsdBtn');
+        if (!centBtn || !usdBtn) return;
+
+        if (appState.displayUnit === 'CENT') {
+          centBtn.classList.add('chrome-pill-active');
+          usdBtn.classList.remove('chrome-pill-active');
+        } else {
+          usdBtn.classList.add('chrome-pill-active');
+          centBtn.classList.remove('chrome-pill-active');
+        }
+      }
+
+      // =====================================================================
+      // 5. HOME VIEW (FX | SPOT SWITCHER — STRICTLY READ-ONLY)
+      // =====================================================================
+      function setHomeMode(mode) {
+        homeMode = mode === 'SPOT' ? 'SPOT' : 'FX';
+        var fxTab = byId('homeTab-FX');
+        var spotTab = byId('homeTab-SPOT');
+
+        if (homeMode === 'FX') {
+          fxTab.classList.add('chrome-pill-active');
+          fxTab.setAttribute('aria-selected', 'true');
+          spotTab.classList.remove('chrome-pill-active');
+          spotTab.setAttribute('aria-selected', 'false');
+          byId('homeFxContainer').classList.remove('hidden');
+          byId('homeSpotContainer').classList.add('hidden');
+        } else {
+          spotTab.classList.add('chrome-pill-active');
+          spotTab.setAttribute('aria-selected', 'true');
+          fxTab.classList.remove('chrome-pill-active');
+          fxTab.setAttribute('aria-selected', 'false');
+          byId('homeSpotContainer').classList.remove('hidden');
+          byId('homeFxContainer').classList.add('hidden');
+        }
+
+        updateHeaderUnitVisibility();
+        renderHomeView();
+      }
+
+      function renderHomeView() {
+        if (homeMode === 'FX') renderHomeFxOverview();
+        else renderHomeSpotOverview();
+      }
+
+      function renderHomeFxOverview() {
+        var realizedCents = appState.executions.reduce(function (sum, tr) {
+          return sum + (Number(tr.pnlCents) || 0);
+        }, 0);
+        var currentEquityCents = appState.baseCapitalCents + realizedCents;
+        var netReturnPct = appState.baseCapitalCents > 0
+          ? (realizedCents / appState.baseCapitalCents) * 100
+          : 0;
+
+        byId('homeCurrentEquity').textContent = formatMoney(currentEquityCents, false);
+
+        if (appState.displayUnit === 'CENT') {
+          byId('homeSecondaryUnit').textContent = '≈ $' + (currentEquityCents / 100).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }) + ' USD Equivalent';
+        } else {
+          byId('homeSecondaryUnit').textContent = '≈ ' + Math.round(currentEquityCents).toLocaleString('en-US') + '¢ Cent Account Balance';
+        }
+
+        var badge = byId('homeNetReturnBadge');
+        badge.textContent = (netReturnPct >= 0 ? '+' : '') + netReturnPct.toFixed(2) + '%';
+        badge.className = 'mono ' + (netReturnPct > 0 ? 'badge-pos' : netReturnPct < 0 ? 'badge-neg' : 'badge-neu');
+
+        byId('homeBaseCapital').textContent = formatMoney(appState.baseCapitalCents, false);
+
+        var pnlEl = byId('homeRealizedPnl');
+        pnlEl.textContent = formatMoney(realizedCents, true);
+        pnlEl.className = 'mono ' + (realizedCents > 0 ? 'text-pos' : realizedCents < 0 ? 'text-neg' : 'text-neu');
+
+        renderCalendarGrid();
+      }
+
+      function renderCalendarGrid() {
+        var now = new Date();
+        var viewDate = new Date(now.getFullYear(), now.getMonth() + calendarMonthOffset, 1);
+        var year = viewDate.getFullYear();
+        var month = viewDate.getMonth();
+
+        byId('calendarMonthLabel').textContent = viewDate.toLocaleDateString('en-US', {
+          month: 'short',
+          year: 'numeric'
+        });
+
+        var monthPrefix = year + '-' + String(month + 1).padStart(2, '0');
+        var dailyTotals = {};
+        var monthlyNetCents = 0;
+
+        for (var i = 0; i < appState.executions.length; i++) {
+          var tr = appState.executions[i];
+          if (tr.date && tr.date.indexOf(monthPrefix) === 0) {
+            var val = Number(tr.pnlCents) || 0;
+            dailyTotals[tr.date] = (dailyTotals[tr.date] || 0) + val;
+            monthlyNetCents += val;
+          }
+        }
+
+        var monthBadge = byId('calendarMonthlyNetBadge');
+        monthBadge.textContent = formatMoney(monthlyNetCents, true);
+        monthBadge.className = 'mono ' + (monthlyNetCents > 0 ? 'badge-pos' : monthlyNetCents < 0 ? 'badge-neg' : 'badge-neu');
+
+        var maxAbsDaily = 0;
+        var keys = Object.keys(dailyTotals);
+        for (var k = 0; k < keys.length; k++) {
+          var absVal = Math.abs(dailyTotals[keys[k]]);
+          if (absVal > maxAbsDaily) maxAbsDaily = absVal;
+        }
+
+        var firstDayOfWeek = (viewDate.getDay() + 6) % 7;
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var todayStr = getLocalDateString(new Date());
+
+        var html = '';
+        for (var e = 0; e < firstDayOfWeek; e++) {
+          html += '<div class="cal-cell empty"></div>';
+        }
+
+        for (var day = 1; day <= daysInMonth; day++) {
+          var dateStr = monthPrefix + '-' + String(day).padStart(2, '0');
+          var hasTrades = Object.prototype.hasOwnProperty.call(dailyTotals, dateStr);
+          var dayPnl = hasTrades ? dailyTotals[dateStr] : 0;
+          var isToday = dateStr === todayStr;
+
+          var inlineStyle = '';
+          var pnlText = '';
+
+          if (hasTrades) {
+            var ratio = maxAbsDaily > 0 ? Math.abs(dayPnl) / maxAbsDaily : 0;
+            var tier = ratio >= 0.66 ? 3 : ratio >= 0.30 ? 2 : 1;
+
+            if (dayPnl > 0) {
+              if (tier === 3) inlineStyle = 'background:rgba(16,185,129,0.44);border-color:rgba(52,211,153,0.68);';
+              else if (tier === 2) inlineStyle = 'background:rgba(16,185,129,0.25);border-color:rgba(16,185,129,0.44);';
+              else inlineStyle = 'background:rgba(16,185,129,0.11);border-color:rgba(16,185,129,0.25);';
+              pnlText = '<div class="cal-pnl-val text-pos">' + formatCompactCalendarPnl(dayPnl) + '</div>';
+            } else if (dayPnl < 0) {
+              if (tier === 3) inlineStyle = 'background:rgba(239,68,68,0.44);border-color:rgba(248,113,113,0.68);';
+              else if (tier === 2) inlineStyle = 'background:rgba(239,68,68,0.25);border-color:rgba(239,68,68,0.44);';
+              else inlineStyle = 'background:rgba(239,68,68,0.11);border-color:rgba(239,68,68,0.25);';
+              pnlText = '<div class="cal-pnl-val text-neg">' + formatCompactCalendarPnl(dayPnl) + '</div>';
+            } else {
+              pnlText = '<div class="cal-pnl-val" style="color:var(--text-secondary);">0</div>';
+            }
+          }
+
+          var dayTag = isToday
+            ? '<span class="cal-today-dot">' + day + '</span>'
+            : '<span class="cal-day-num">' + day + '</span>';
+
+          var selectedRing = selectedCalendarDate === dateStr ? 'box-shadow:inset 0 0 0 1.5px #E5E7EB;' : '';
+          html += '<button type="button" data-cal-date="' + dateStr + '" class="cal-cell" style="text-align:left;' + inlineStyle + selectedRing + '"><div>' + dayTag + '</div>' + pnlText + '</button>';
+        }
+
+        byId('calendarGrid').innerHTML = html;
+        renderCalendarDayInspect(dailyTotals);
+      }
+
+      function renderCalendarDayInspect(dailyTotals) {
+        var pill = byId('calDayInspectPill');
+        var textEl = byId('calDayInspectText');
+        if (!pill || !textEl) return;
+
+        if (!selectedCalendarDate) {
+          pill.classList.add('hidden');
+          return;
+        }
+
+        var dayTrades = appState.executions.filter(function (tr) { return tr.date === selectedCalendarDate; });
+        var dayPnl = dailyTotals && Object.prototype.hasOwnProperty.call(dailyTotals, selectedCalendarDate)
+          ? dailyTotals[selectedCalendarDate]
+          : dayTrades.reduce(function (s, t) { return s + (Number(t.pnlCents) || 0); }, 0);
+
+        textEl.textContent = selectedCalendarDate + ' · ' + dayTrades.length + ' exec · ' + formatMoney(dayPnl, true);
+        pill.classList.remove('hidden');
+      }
+
+      function renderHomeSpotOverview() {
+        var holdings = appState.spotHoldings;
+        var totalInvested = 0;
+        var totalCurrent = 0;
+
+        for (var i = 0; i < holdings.length; i++) {
+          totalInvested += Number(holdings[i].investedIdr) || 0;
+          totalCurrent += Number(holdings[i].currentValueIdr) || 0;
+        }
+
+        var runningPnl = totalCurrent - totalInvested;
+        var returnPct = totalInvested > 0 ? (runningPnl / totalInvested) * 100 : 0;
+
+        byId('homeSpotTotalValue').textContent = formatIdr(totalCurrent, false);
+        byId('homeSpotHoldingsCount').textContent = holdings.length + ' Active ' + (holdings.length === 1 ? 'Position' : 'Positions') + ' · IDR (Rp)';
+
+        var badge = byId('homeSpotReturnBadge');
+        badge.textContent = (returnPct >= 0 ? '+' : '') + returnPct.toFixed(2) + '%';
+        badge.className = 'mono ' + (returnPct > 0 ? 'badge-pos' : returnPct < 0 ? 'badge-neg' : 'badge-neu');
+
+        byId('homeSpotInvested').textContent = formatIdr(totalInvested, false);
+
+        var pnlEl = byId('homeSpotRunningPnl');
+        pnlEl.textContent = formatIdr(runningPnl, true);
+        pnlEl.className = 'mono ' + (runningPnl > 0 ? 'text-pos' : runningPnl < 0 ? 'text-neg' : 'text-neu');
+
+        var catTotals = {};
+        for (var c = 0; c < SPOT_CATEGORIES.length; c++) {
+          catTotals[SPOT_CATEGORIES[c]] = 0;
+        }
+        for (var j = 0; j < holdings.length; j++) {
+          var cat = holdings[j].category;
+          catTotals[cat] = (catTotals[cat] || 0) + (Number(holdings[j].currentValueIdr) || 0);
+        }
+
+        var shades = ['#F4F4F5', '#A1A1AA', '#63636E', '#3A3A44'];
+        var barEl = byId('spotAllocationBar');
+        var legendEl = byId('spotAllocationLegend');
+
+        if (totalCurrent <= 0) {
+          barEl.innerHTML = '<div style="width:100%;height:100%;background:#1E1E24;border-radius:999px;"></div>';
+          legendEl.innerHTML = '<div style="grid-column:span 2;font-size:11px;color:var(--text-muted);">No Spot or Reksa Dana holdings allocated yet.</div>';
+        } else {
+          var barHtml = '';
+          var legHtml = '';
+          for (var idx = 0; idx < SPOT_CATEGORIES.length; idx++) {
+            var catName = SPOT_CATEGORIES[idx];
+            var val = catTotals[catName] || 0;
+            var pct = (val / totalCurrent) * 100;
+            if (pct > 0) {
+              barHtml += '<div style="width:' + pct.toFixed(2) + '%;height:100%;background:' + shades[idx] + ';border-radius:999px;"></div>';
+            }
+            legHtml += '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);">' +
+              '<span style="width:8px;height:8px;border-radius:999px;background:' + shades[idx] + ';"></span>' +
+              escapeHtml(catName) +
+              '</span>' +
+              '<span class="mono" style="font-weight:700;color:#D4D4D8;">' + pct.toFixed(0) + '%</span>' +
+              '</div>';
+          }
+          barEl.innerHTML = barHtml;
+          legendEl.innerHTML = legHtml;
+        }
+
+        var listEl = byId('homeSpotHoldingsList');
+        if (holdings.length === 0) {
+          listEl.innerHTML = '<div class="card" style="padding:24px;text-align:center;font-size:12px;color:var(--text-muted);">No Spot or Reksa Dana holdings yet. Open Menu → Manage Spot &amp; Reksa Dana to add positions.</div>';
+          return;
+        }
+
+        var cardsHtml = '';
+        for (var hIdx = 0; hIdx < holdings.length; hIdx++) {
+          var item = holdings[hIdx];
+          var inv = Number(item.investedIdr) || 0;
+          var cur = Number(item.currentValueIdr) || 0;
+          var diff = cur - inv;
+          var pctGain = inv > 0 ? (diff / inv) * 100 : 0;
+          var posCls = diff > 0 ? 'text-pos' : diff < 0 ? 'text-neg' : 'text-neu';
+
+          cardsHtml += '<div class="card" style="padding:14px 16px;">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
+            '<div style="min-width:0;">' +
+            '<span class="mono badge-neu" style="display:inline-block;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:0.06em;">' + escapeHtml(item.category.toUpperCase()) + '</span>' +
+            '<div style="font-size:13.5px;font-weight:700;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(item.name) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+            '<div class="mono" style="font-size:13.5px;font-weight:800;">' + formatIdr(cur, false) + '</div>' +
+            '<div class="mono ' + posCls + '" style="font-size:11px;font-weight:700;margin-top:2px;">' + formatIdr(diff, true) + ' (' + (pctGain >= 0 ? '+' : '') + pctGain.toFixed(2) + '%)</div>' +
+            '</div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border-hairline);font-size:11px;color:var(--text-muted);">' +
+            '<span>Cost Basis</span>' +
+            '<span class="mono" style="color:#D4D4D8;">' + formatIdr(inv, false) + '</span>' +
+            '</div>' +
+            '</div>';
+        }
+        listEl.innerHTML = cardsHtml;
+      }
+
+      // =====================================================================
+      // 6. LOG FX EXECUTION (WITH OPTIONAL R-MULTIPLE RISK CALCULATION)
+      // =====================================================================
+      function prepareLogView() {
+        var dateInput = byId('logDateInput');
+        if (dateInput && !dateInput.value) {
+          dateInput.value = getLocalDateString(new Date());
+        }
+        var instInput = byId('logInstrumentInput');
+        if (instInput && !instInput.value && appState.instruments.length > 0) {
+          instInput.value = appState.instruments[0];
+        }
+        renderLogInstrumentPills(instInput ? instInput.value : '');
+        setLogBias(logFormBias);
+        renderLogPolarityBtn();
+        updateLogPreviews();
+      }
+
+      function renderLogInstrumentPills(selectedTicker) {
+        var active = String(selectedTicker || '').trim().toUpperCase();
+        var container = byId('logInstrumentPills');
+        if (!container) return;
+
+        var html = '';
+        for (var i = 0; i < appState.instruments.length; i++) {
+          var sym = appState.instruments[i];
+          var isSelected = sym === active;
+          html += '<button type="button" data-inst-idx="' + i + '" class="pill-chip ' + (isSelected ? 'chrome-pill-active' : '') + '">' + escapeHtml(sym) + '</button>';
+        }
+        container.innerHTML = html;
+      }
+
+      function setLogBias(bias) {
+        logFormBias = bias === 'SHORT' ? 'SHORT' : 'LONG';
+        var longBtn = byId('logBiasLongBtn');
+        var shortBtn = byId('logBiasShortBtn');
+        if (logFormBias === 'LONG') {
+          longBtn.classList.add('chrome-pill-active');
+          shortBtn.classList.remove('chrome-pill-active');
+        } else {
+          shortBtn.classList.add('chrome-pill-active');
+          longBtn.classList.remove('chrome-pill-active');
+        }
+      }
+
+      function renderLogPolarityBtn() {
+        var btn = byId('logPolarityBtn');
+        if (!btn) return;
+        if (logFormPolarity === 1) {
+          btn.textContent = '+ GAIN';
+          btn.className = 'mono badge-pos';
+        } else {
+          btn.textContent = '- LOSS';
+          btn.className = 'mono badge-neg';
+        }
+      }
+
+      function updateLogPreviews() {
+        var mag = Math.abs(parseFloat(byId('logPnlInput').value) || 0);
+        var signedCents = mag * logFormPolarity;
+        var usd = signedCents / 100;
+        var sign = usd > 0 ? '+' : usd < 0 ? '-' : '';
+        byId('logUsdPreview').textContent = '≈ ' + sign + '$' + Math.abs(usd).toFixed(2) + ' USD';
+
+        var riskRaw = parseFloat(byId('logRiskInput').value);
+        var rPreviewEl = byId('logRPreview');
+        if (Number.isFinite(riskRaw) && riskRaw > 0 && mag > 0) {
+          var rMult = computeRMultiple(signedCents, riskRaw);
+          rPreviewEl.textContent = 'R-Multiple: ' + formatRValue(rMult, true);
+          rPreviewEl.style.color = rMult > 0 ? 'var(--green-text)' : rMult < 0 ? 'var(--red-text)' : 'var(--text-secondary)';
+        } else {
+          rPreviewEl.textContent = 'R-Multiple: —';
+          rPreviewEl.style.color = 'var(--text-muted)';
+        }
+      }
+
+      function handleExecutionSubmit(e) {
+        e.preventDefault();
+        var instrument = String(byId('logInstrumentInput').value || '').trim().toUpperCase();
+        var dateStr = byId('logDateInput').value;
+        var rawMag = parseFloat(byId('logPnlInput').value);
+        var rawRisk = parseFloat(byId('logRiskInput').value);
+        var note = String(byId('logNoteInput').value || '').trim();
+
+        if (!instrument || !dateStr || !Number.isFinite(rawMag) || rawMag <= 0) {
+          showToast('Enter a valid ticker and PnL amount');
+          return;
+        }
+
+        var pnlCents = Math.round(Math.abs(rawMag) * 100) / 100 * logFormPolarity;
+        var riskCents = Number.isFinite(rawRisk) && rawRisk > 0 ? Math.round(rawRisk * 100) / 100 : null;
+        var rMultiple = riskCents !== null ? computeRMultiple(pnlCents, riskCents) : null;
+
+        appState.executions.unshift({
+          id: 'fx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          instrument: instrument,
+          bias: logFormBias,
+          pnlCents: pnlCents,
+          riskCents: riskCents,
+          rMultiple: rMultiple,
+          date: dateStr,
+          note: note,
+          createdAt: Date.now()
+        });
+
+        if (appState.instruments.indexOf(instrument) === -1) {
+          appState.instruments.unshift(instrument);
+        }
+
+        saveState();
+        byId('logPnlInput').value = '';
+        byId('logRiskInput').value = '';
+        byId('logNoteInput').value = '';
+        homeMode = 'FX';
+        navigateTo('home');
+        showToast('Recorded ' + instrument + ' ' + formatMoney(pnlCents, true) + (rMultiple !== null ? ' (' + formatRValue(rMultiple, true) + ')' : ''));
+      }
+
+      // =====================================================================
+      // 7. MANAGE SPOT & REKSA DANA (IDR Rp)
+      // =====================================================================
+      function selectSpotCategory(cat) {
+        selectedSpotCategory = cat;
+        var btns = document.querySelectorAll('.spot-cat-btn');
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute('data-cat') === cat) {
+            btns[i].classList.add('chrome-pill-active');
+          } else {
+            btns[i].classList.remove('chrome-pill-active');
+          }
+        }
+      }
+
+      function handleAddSpotHolding(e) {
+        e.preventDefault();
+        var name = String(byId('spotNameInput').value || '').trim();
+        var invested = parseFloat(byId('spotInvestedInput').value);
+        var current = parseFloat(byId('spotCurrentInput').value);
+
+        if (!name || !Number.isFinite(invested) || invested < 0 || !Number.isFinite(current) || current < 0) {
+          showToast('Enter valid asset name and Rp amounts');
+          return;
+        }
+
+        appState.spotHoldings.unshift({
+          id: 'spot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: name,
+          category: selectedSpotCategory,
+          investedIdr: Math.round(invested),
+          currentValueIdr: Math.round(current),
+          updatedAt: Date.now()
+        });
+
+        saveState();
+        byId('spotNameInput').value = '';
+        byId('spotInvestedInput').value = '';
+        byId('spotCurrentInput').value = '';
+        delete byId('spotCurrentInput').dataset.touched;
+        renderSpotManageView();
+        showToast(name + ' added');
+      }
+
+      function renderSpotManageView() {
+        var holdings = appState.spotHoldings;
+        byId('spotManageCountBadge').textContent = holdings.length + ' ' + (holdings.length === 1 ? 'Holding' : 'Holdings');
+        var listEl = byId('spotManageList');
+
+        if (holdings.length === 0) {
+          listEl.innerHTML = '<div class="card" style="padding:26px;text-align:center;font-size:12px;color:var(--text-muted);">No active Spot or Reksa Dana positions. Add your first holding above.</div>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < holdings.length; i++) {
+          var item = holdings[i];
+          var inv = Number(item.investedIdr) || 0;
+          var cur = Number(item.currentValueIdr) || 0;
+          var diff = cur - inv;
+          var pct = inv > 0 ? (diff / inv) * 100 : 0;
+          var posCls = diff > 0 ? 'text-pos' : diff < 0 ? 'text-neg' : 'text-neu';
+
+          html += '<div class="card" style="padding:16px;">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+            '<div style="min-width:0;">' +
+            '<span class="mono badge-neu" style="display:inline-block;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:700;">' + escapeHtml(item.category.toUpperCase()) + '</span>' +
+            '<div style="font-size:14px;font-weight:700;margin-top:5px;">' + escapeHtml(item.name) + '</div>' +
+            '</div>' +
+            '<button type="button" data-spot-action="DELETE" data-holding-id="' + escapeHtml(item.id) + '" class="hit-44" aria-label="Delete Holding">' +
+            '<span class="hit-44-inner" style="color:var(--red-text);">✕</span>' +
+            '</button>' +
+            '</div>' +
+            '<div class="grid-2" style="margin-top:12px;">' +
+            '<div class="inset" style="padding:10px 12px;">' +
+            '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Invested</div>' +
+            '<div class="mono" style="font-size:12.5px;font-weight:700;margin-top:2px;">' + formatIdr(inv, false) + '</div>' +
+            '</div>' +
+            '<div class="inset" style="padding:10px 12px;">' +
+            '<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Current Value</div>' +
+            '<div class="mono" style="font-size:12.5px;font-weight:700;margin-top:2px;">' + formatIdr(cur, false) + '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 10px;border-radius:10px;background:#111114;border:1px solid #222228;">' +
+            '<span style="font-size:11px;color:var(--text-secondary);">Running PnL</span>' +
+            '<span class="mono ' + posCls + '" style="font-size:12px;font-weight:700;">' + formatIdr(diff, true) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)</span>' +
+            '</div>' +
+            '<div class="grid-2" style="margin-top:10px;">' +
+            '<button type="button" data-spot-action="UPDATE_VALUE" data-holding-id="' + escapeHtml(item.id) + '" class="chrome-btn" style="padding:10px;font-size:11.5px;">Update Value</button>' +
+            '<button type="button" data-spot-action="TOP_UP" data-holding-id="' + escapeHtml(item.id) + '" class="inset" style="min-height:44px;padding:10px;font-size:11.5px;font-weight:700;color:#E4E4E7;">+ Top Up</button>' +
+            '</div>' +
+            '</div>';
+        }
+        listEl.innerHTML = html;
+      }
+
+      function openSpotActionModal(holdingId, actionType) {
+        var target = null;
+        for (var i = 0; i < appState.spotHoldings.length; i++) {
+          if (appState.spotHoldings[i].id === holdingId) {
+            target = appState.spotHoldings[i];
+            break;
+          }
+        }
+        if (!target) return;
+
+        activeSpotModalHoldingId = holdingId;
+        activeSpotModalActionType = actionType;
+
+        if (actionType === 'UPDATE_VALUE') {
+          byId('spotActionTitle').textContent = 'Update Current Value';
+          byId('spotActionSubtitle').textContent = 'Update latest market valuation / NAV for ' + target.name + '.';
+          byId('spotActionInputLabel').textContent = 'New Current Value (Rp)';
+          byId('spotActionInput').value = target.currentValueIdr;
+        } else {
+          byId('spotActionTitle').textContent = 'Top Up Principal';
+          byId('spotActionSubtitle').textContent = 'Add new capital into ' + target.name + ' (increases both Invested & Current Value).';
+          byId('spotActionInputLabel').textContent = 'Top Up Amount (Rp)';
+          byId('spotActionInput').value = '';
+        }
+
+        byId('spotActionModal').classList.remove('hidden');
+        setTimeout(function () { byId('spotActionInput').focus(); }, 60);
+      }
+
+      function closeSpotActionModal() {
+        byId('spotActionModal').classList.add('hidden');
+        activeSpotModalHoldingId = null;
+      }
+
+      function handleSpotActionSubmit(e) {
+        e.preventDefault();
+        var val = parseFloat(byId('spotActionInput').value);
+        if (!Number.isFinite(val) || val < 0 || !activeSpotModalHoldingId) return;
+
+        for (var i = 0; i < appState.spotHoldings.length; i++) {
+          if (appState.spotHoldings[i].id === activeSpotModalHoldingId) {
+            if (activeSpotModalActionType === 'UPDATE_VALUE') {
+              appState.spotHoldings[i].currentValueIdr = Math.round(val);
+            } else {
+              appState.spotHoldings[i].investedIdr += Math.round(val);
+              appState.spotHoldings[i].currentValueIdr += Math.round(val);
+            }
+            appState.spotHoldings[i].updatedAt = Date.now();
+            break;
+          }
+        }
+
+        saveState();
+        closeSpotActionModal();
+        renderApp();
+        showToast(activeSpotModalActionType === 'UPDATE_VALUE' ? 'Valuation updated' : 'Top up recorded');
+      }
+
+      // =====================================================================
+      // 8. FX EXECUTION LEDGER (WITH R-MULTIPLE TAGS & 44PX DELETE HITBOX)
+      // =====================================================================
+      function renderLedgerView() {
+        var biasKeys = ['ALL', 'LONG', 'SHORT'];
+        for (var b = 0; b < biasKeys.length; b++) {
+          var el = byId('biasFilter-' + biasKeys[b]);
+          if (el) {
+            if (ledgerBiasFilter === biasKeys[b]) el.classList.add('chrome-pill-active');
+            else el.classList.remove('chrome-pill-active');
+          }
+        }
+
+        var usedSet = {};
+        var uniqueInstruments = ['ALL'];
+        for (var i = 0; i < appState.executions.length; i++) {
+          var sym = appState.executions[i].instrument;
+          if (!usedSet[sym]) {
+            usedSet[sym] = true;
+            uniqueInstruments.push(sym);
+          }
+        }
+        if (uniqueInstruments.indexOf(ledgerInstrumentFilter) === -1) {
+          ledgerInstrumentFilter = 'ALL';
+        }
+
+        var instHtml = '';
+        for (var u = 0; u < uniqueInstruments.length; u++) {
+          var itemSym = uniqueInstruments[u];
+          var isAct = ledgerInstrumentFilter === itemSym;
+          instHtml += '<button type="button" data-inst-filter="' + escapeHtml(itemSym) + '" class="pill-chip ' + (isAct ? 'chrome-pill-active' : '') + '">' + escapeHtml(itemSym) + '</button>';
+        }
+        byId('ledgerInstrumentFilters').innerHTML = instHtml;
+
+        var query = String(byId('ledgerSearchInput').value || '').trim().toLowerCase();
+        var filtered = appState.executions.filter(function (tr) {
+          if (ledgerBiasFilter !== 'ALL' && tr.bias !== ledgerBiasFilter) return false;
+          if (ledgerInstrumentFilter !== 'ALL' && tr.instrument !== ledgerInstrumentFilter) return false;
+          if (query) {
+            var hay = (tr.instrument + ' ' + tr.date + ' ' + (tr.note || '')).toLowerCase();
+            if (hay.indexOf(query) === -1) return false;
+          }
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        byId('ledgerTotalBadge').textContent = filtered.length + ' ' + (filtered.length === 1 ? 'Record' : 'Records');
+        var listEl = byId('ledgerListContainer');
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="card" style="padding:26px;text-align:center;font-size:12px;color:var(--text-muted);">No matching FX executions found.</div>';
+          return;
+        }
+
+        var rowsHtml = '';
+        for (var f = 0; f < filtered.length; f++) {
+          var tr = filtered[f];
+          var pnl = Number(tr.pnlCents) || 0;
+          var posCls = pnl > 0 ? 'text-pos' : pnl < 0 ? 'text-neg' : 'text-neu';
+          var biasBadge = tr.bias === 'LONG' ? 'badge-pos' : 'badge-neg';
+          var noteHtml = tr.note ? '<span>· ' + escapeHtml(tr.note) + '</span>' : '';
+          var rTagHtml = tr.rMultiple !== null && tr.rMultiple !== undefined
+            ? '<span style="opacity:0.9;"> · ' + formatRValue(tr.rMultiple, true) + '</span>'
+            : '';
+
+          rowsHtml += '<div class="card" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<span class="mono ' + biasBadge + '" style="padding:4px 7px;border-radius:8px;font-size:10px;font-weight:800;flex-shrink:0;">' + escapeHtml(tr.bias) + '</span>' +
+            '<div style="min-width:0;">' +
+            '<div class="mono" style="font-size:13.5px;font-weight:700;">' + escapeHtml(tr.instrument) + '</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+            '<span class="mono">' + escapeHtml(tr.date) + '</span> ' + noteHtml +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+            '<div class="mono ' + posCls + '" style="font-size:13px;font-weight:800;text-align:right;">' + formatMoney(pnl, true) + rTagHtml + '</div>' +
+            '<button type="button" data-delete-exec-id="' + escapeHtml(tr.id) + '" class="hit-44" aria-label="Delete Execution">' +
+            '<span class="hit-44-inner" style="color:var(--red-text);">✕</span>' +
+            '</button>' +
+            '</div>' +
+            '</div>';
+        }
+        listEl.innerHTML = rowsHtml;
+      }
+
+      // =====================================================================
+      // 9. FX EQUITY CURVE (A8 TRUE CIRCULAR HTML ENDPOINT DOT)
+      // =====================================================================
+      function renderEquityView() {
+        var sorted = appState.executions.slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+        var running = appState.baseCapitalCents;
+        var points = [running];
+        var peak = running;
+        var maxDdPct = 0;
+
+        for (var i = 0; i < sorted.length; i++) {
+          running += Number(sorted[i].pnlCents) || 0;
+          points.push(running);
+          if (running > peak) peak = running;
+          if (peak > 0) {
+            var dd = ((peak - running) / peak) * 100;
+            if (dd > maxDdPct) maxDdPct = dd;
+          }
+        }
+
+        var netDelta = running - appState.baseCapitalCents;
+        var netGrowthPct = appState.baseCapitalCents > 0 ? (netDelta / appState.baseCapitalCents) * 100 : 0;
+
+        var badge = byId('equityNetGrowthBadge');
+        badge.textContent = (netGrowthPct >= 0 ? '+' : '') + netGrowthPct.toFixed(2) + '%';
+        badge.className = 'mono ' + (netGrowthPct > 0 ? 'badge-pos' : netGrowthPct < 0 ? 'badge-neg' : 'badge-neu');
+
+        byId('equityPeakDisplay').textContent = formatMoney(peak, false);
+        byId('equityMaxDdDisplay').textContent = '-' + maxDdPct.toFixed(2) + '%';
+        byId('equityBaseDisplay').textContent = formatMoney(appState.baseCapitalCents, false);
+
+        var deltaEl = byId('equityNetDeltaDisplay');
+        deltaEl.textContent = formatMoney(netDelta, true);
+        deltaEl.className = 'mono ' + (netDelta > 0 ? 'text-pos' : netDelta < 0 ? 'text-neg' : 'text-neu');
+
+        var minVal = Math.min.apply(null, points);
+        var maxVal = Math.max.apply(null, points);
+        var span = maxVal - minVal || Math.max(Math.abs(maxVal) * 0.05, 100);
+        var pad = span * 0.14;
+        var yMin = minVal - pad;
+        var yMax = maxVal + pad;
+
+        var W = 388;
+        var H = 195;
+        var coords = points.map(function (val, idx) {
+          var x = points.length === 1 ? W : (idx / (points.length - 1)) * W;
+          var y = H - ((val - yMin) / (yMax - yMin)) * (H - 22) - 11;
+          return { x: x, y: y };
+        });
+
+        var lineD = coords.map(function (p, i) {
+          return (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }).join(' ');
+        var areaD = lineD + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z';
+        var lastPt = coords[coords.length - 1];
+        var dotLeftPct = ((lastPt.x / W) * 100).toFixed(2);
+        var dotTopPct = ((lastPt.y / H) * 100).toFixed(2);
+
+        byId('equityCurveSvgWrapper').innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible;display:block;">' +
+          '<defs>' +
+          '<linearGradient id="trckrEqFill" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#E5E7EB" stop-opacity="0.28"/>' +
+          '<stop offset="100%" stop-color="#E5E7EB" stop-opacity="0.0"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          '<line x1="0" y1="' + (H * 0.25).toFixed(1) + '" x2="' + W + '" y2="' + (H * 0.25).toFixed(1) + '" stroke="#23232A" stroke-dasharray="3 3" stroke-width="1"/>' +
+          '<line x1="0" y1="' + (H * 0.50).toFixed(1) + '" x2="' + W + '" y2="' + (H * 0.50).toFixed(1) + '" stroke="#23232A" stroke-dasharray="3 3" stroke-width="1"/>' +
+          '<line x1="0" y1="' + (H * 0.75).toFixed(1) + '" x2="' + W + '" y2="' + (H * 0.75).toFixed(1) + '" stroke="#23232A" stroke-dasharray="3 3" stroke-width="1"/>' +
+          '<path d="' + areaD + '" fill="url(#trckrEqFill)"/>' +
+          '<path d="' + lineD + '" fill="none" stroke="#E5E7EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+          '</svg>' +
+          '<div class="equity-dot" style="left:' + dotLeftPct + '%;top:' + dotTopPct + '%;"></div>';
+      }
+
+      // =====================================================================
+      // 10. FX PERFORMANCE + R-MULTIPLE & EXPECTANCY + ANNUAL HEATMAP
+      // =====================================================================
+      function getPerformancePeriodFilter() {
+        var now = new Date();
+        now.setHours(0, 0, 0, 0);
+
+        if (perfTimeframe === 'ALL') {
+          return {
+            label: 'All-Time Ledger',
+            showStepper: false,
+            predicate: function () { return true; }
+          };
+        }
+
+        if (perfTimeframe === '1D') {
+          var targetDay = addDays(now, perfPeriodOffset);
+          var targetStr = getLocalDateString(targetDay);
+          var label = perfPeriodOffset === 0
+            ? 'Today · ' + targetDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            : targetDay.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+          return {
+            label: label,
+            showStepper: true,
+            predicate: function (tr) { return tr.date === targetStr; }
+          };
+        }
+
+        if (perfTimeframe === '1W') {
+          var dayOfWeek = (now.getDay() + 6) % 7;
+          var monday = addDays(now, -dayOfWeek + perfPeriodOffset * 7);
+          var sunday = addDays(monday, 6);
+          var startStr = getLocalDateString(monday);
+          var endStr = getLocalDateString(sunday);
+          var wLabel = monday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+            ' – ' +
+            sunday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          return {
+            label: wLabel,
+            showStepper: true,
+            predicate: function (tr) { return tr.date >= startStr && tr.date <= endStr; }
+          };
+        }
+
+        var targetMonth = new Date(now.getFullYear(), now.getMonth() + perfPeriodOffset, 1);
+        var mPrefix = targetMonth.getFullYear() + '-' + String(targetMonth.getMonth() + 1).padStart(2, '0');
+        return {
+          label: targetMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+          showStepper: true,
+          predicate: function (tr) { return tr.date && tr.date.indexOf(mPrefix) === 0; }
+        };
+      }
+
+      function renderPerformanceView() {
+        var tfs = ['1D', '1W', '1M', 'ALL'];
+        for (var i = 0; i < tfs.length; i++) {
+          var btn = byId('perf-' + tfs[i]);
+          if (btn) {
+            if (perfTimeframe === tfs[i]) btn.classList.add('chrome-pill-active');
+            else btn.classList.remove('chrome-pill-active');
+          }
+        }
+
+        var period = getPerformancePeriodFilter();
+        var stepper = byId('perfPeriodStepper');
+        if (period.showStepper) stepper.classList.remove('hidden');
+        else stepper.classList.add('hidden');
+        byId('perfPeriodLabel').textContent = period.label;
+
+        var trades = appState.executions.filter(period.predicate);
+        byId('perfExecutionCount').textContent = trades.length + ' ' + (trades.length === 1 ? 'Execution' : 'Executions');
+
+        var netPnl = 0;
+        var grossProfit = 0;
+        var grossLoss = 0;
+        var wins = 0;
+        var losses = 0;
+        var dayMap = {};
+
+        var rTrades = [];
+        var winRList = [];
+        var lossAbsRList = [];
+
+        for (var t = 0; t < trades.length; t++) {
+          var p = Number(trades[t].pnlCents) || 0;
+          netPnl += p;
+          if (p > 0) {
+            wins++;
+            grossProfit += p;
+          } else if (p < 0) {
+            losses++;
+            grossLoss += Math.abs(p);
+          }
+          dayMap[trades[t].date] = (dayMap[trades[t].date] || 0) + p;
+
+          if (trades[t].rMultiple !== null && trades[t].rMultiple !== undefined && Number.isFinite(Number(trades[t].rMultiple))) {
+            var rVal = Number(trades[t].rMultiple);
+            rTrades.push(rVal);
+            if (p > 0) winRList.push(rVal);
+            else if (p < 0) lossAbsRList.push(Math.abs(rVal));
+          }
+        }
+
+        var totalClosed = wins + losses;
+        var winRate = totalClosed > 0 ? (wins / totalClosed) * 100 : 0;
+        var pfStr = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+
+        var dayKeys = Object.keys(dayMap);
+        var activeDays = dayKeys.length;
+        var avgDaily = activeDays > 0 ? netPnl / activeDays : 0;
+
+        var bestDay = 0;
+        var worstDay = 0;
+        for (var d = 0; d < dayKeys.length; d++) {
+          var dv = dayMap[dayKeys[d]];
+          if (d === 0 || dv > bestDay) bestDay = dv;
+          if (d === 0 || dv < worstDay) worstDay = dv;
+        }
+
+        var netEl = byId('perfNetPnl');
+        netEl.textContent = formatMoney(netPnl, true);
+        netEl.className = 'mono ' + (netPnl > 0 ? 'text-pos' : netPnl < 0 ? 'text-neg' : 'text-neu');
+
+        byId('perfWinRate').textContent = winRate.toFixed(1) + '%';
+        byId('perfRecord').textContent = '(' + wins + 'W-' + losses + 'L)';
+        byId('perfProfitFactor').textContent = pfStr;
+        byId('perfActiveDays').textContent = activeDays + ' ' + (activeDays === 1 ? 'Day' : 'Days');
+
+        var avgEl = byId('perfAvgDailyPnl');
+        avgEl.textContent = formatMoney(avgDaily, true);
+        avgEl.className = 'mono ' + (avgDaily > 0 ? 'text-pos' : avgDaily < 0 ? 'text-neg' : 'text-neu');
+
+        byId('perfBestDay').textContent = bestDay > 0 ? formatMoney(bestDay, true) : '+0¢';
+        byId('perfWorstDay').textContent = worstDay < 0 ? formatMoney(worstDay, true) : '0¢';
+
+        // R-Multiple & Expectancy Readout
+        byId('perfRSampleFootnote').textContent = 'R stats: ' + rTrades.length + ' of ' + trades.length + ' trades';
+        var expEl = byId('perfExpectancyR');
+        var avgREl = byId('perfAvgR');
+        var avgWinREl = byId('perfAvgWinR');
+        var avgLossREl = byId('perfAvgLossR');
+
+        if (rTrades.length === 0) {
+          expEl.textContent = '—';
+          expEl.className = 'mono text-neu';
+          avgREl.textContent = '(Avg —)';
+          avgWinREl.textContent = '—';
+          avgLossREl.textContent = '—';
+        } else {
+          var rSum = rTrades.reduce(function (s, v) { return s + v; }, 0);
+          var avgR = rSum / rTrades.length;
+          var rWinsCount = winRList.length;
+          var rLossesCount = lossAbsRList.length;
+          var rSampleTotal = rWinsCount + rLossesCount;
+
+          var avgWinR = rWinsCount > 0
+            ? winRList.reduce(function (s, v) { return s + v; }, 0) / rWinsCount
+            : 0;
+          var avgLossR = rLossesCount > 0
+            ? lossAbsRList.reduce(function (s, v) { return s + v; }, 0) / rLossesCount
+            : 0;
+
+          var rWinProb = rSampleTotal > 0 ? rWinsCount / rSampleTotal : 0;
+          var expectancyR = (rWinProb * avgWinR) - ((1 - rWinProb) * avgLossR);
+
+          expEl.textContent = formatRValue(expectancyR, true);
+          expEl.className = 'mono ' + (expectancyR > 0 ? 'text-pos' : expectancyR < 0 ? 'text-neg' : 'text-neu');
+          avgREl.textContent = '(Avg ' + formatRValue(avgR, true) + ')';
+          avgWinREl.textContent = rWinsCount > 0 ? ('+' + avgWinR.toFixed(2) + 'R') : '0.00R';
+          avgLossREl.textContent = rLossesCount > 0 ? ('-' + avgLossR.toFixed(2) + 'R') : '0.00R';
+        }
+
+        renderAnnualHeatmap();
+      }
+
+      function renderAnnualHeatmap() {
+        var allDaily = {};
+        var maxAbs = 0;
+        for (var i = 0; i < appState.executions.length; i++) {
+          var tr = appState.executions[i];
+          allDaily[tr.date] = (allDaily[tr.date] || 0) + (Number(tr.pnlCents) || 0);
+        }
+
+        var keys = Object.keys(allDaily);
+        for (var k = 0; k < keys.length; k++) {
+          var a = Math.abs(allDaily[keys[k]]);
+          if (a > maxAbs) maxAbs = a;
+        }
+
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var currentDayOfWeek = (today.getDay() + 6) % 7;
+        var currentWeekMonday = addDays(today, -currentDayOfWeek);
+        var startMonday = addDays(currentWeekMonday, -25 * 7);
+
+        var activeCount = 0;
+        var html = '';
+        for (var d = 0; d < 26 * 7; d++) {
+          var cellDate = addDays(startMonday, d);
+          var dateStr = getLocalDateString(cellDate);
+          var hasVal = Object.prototype.hasOwnProperty.call(allDaily, dateStr);
+          var val = hasVal ? allDaily[dateStr] : 0;
+          if (hasVal) activeCount++;
+
+          var style = '';
+          if (hasVal && val !== 0) {
+            var ratio = maxAbs > 0 ? Math.abs(val) / maxAbs : 0;
+            if (val > 0) {
+              style = ratio >= 0.5
+                ? 'background:rgba(16,185,129,0.55);border-color:rgba(52,211,153,0.75);'
+                : 'background:rgba(16,185,129,0.24);border-color:rgba(16,185,129,0.45);';
+            } else {
+              style = ratio >= 0.5
+                ? 'background:rgba(239,68,68,0.55);border-color:rgba(248,113,113,0.75);'
+                : 'background:rgba(239,68,68,0.24);border-color:rgba(239,68,68,0.45);';
+            }
+          }
+          html += '<div class="annual-cell" style="' + style + '" title="' + dateStr + ': ' + formatMoney(val, true) + '"></div>';
+        }
+
+        byId('annualHeatmapGrid').innerHTML = html;
+        byId('annualConsistencyActiveCount').textContent = activeCount + ' Active Days';
+      }
+
+      // =====================================================================
+      // 11. SYSTEM & DATA MANAGEMENT
+      // =====================================================================
+      function renderSystemView() {
+        var container = byId('systemInstrumentChips');
+        var html = '';
+        for (var i = 0; i < appState.instruments.length; i++) {
+          var sym = appState.instruments[i];
+          html += '<span class="inset mono" style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 11px;font-size:11.5px;font-weight:700;">' +
+            '<span>' + escapeHtml(sym) + '</span>' +
+            '<button type="button" data-remove-inst="' + escapeHtml(sym) + '" class="hit-44" style="margin:-8px;" aria-label="Remove ' + escapeHtml(sym) + '">' +
+            '<span class="hit-44-inner" style="width:24px;height:24px;border:none;background:transparent;color:var(--text-muted);font-size:12px;">✕</span>' +
+            '</button>' +
+            '</span>';
+        }
+        container.innerHTML = html;
+      }
+
+      function handleAddInstrument(e) {
+        e.preventDefault();
+        var input = byId('newInstrumentInput');
+        var sym = String(input.value || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '');
+        if (!sym) return;
+        if (appState.instruments.indexOf(sym) !== -1) {
+          showToast(sym + ' already exists');
+          return;
+        }
+        appState.instruments.push(sym);
+        saveState();
+        input.value = '';
+        renderSystemView();
+        showToast(sym + ' added');
+      }
+
+      function exportJsonBackup() {
+        try {
+          var payload = JSON.stringify(appState, null, 2);
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'TRCKR-DIGIHUSTLECO-' + getLocalDateString(new Date()) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON backup exported');
+        } catch (err) {
+          showToast('Export unavailable in this webview');
+        }
+      }
+
+      function importJsonBackup(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            var parsed = JSON.parse(String(evt.target.result || ''));
+            if (!parsed || typeof parsed !== 'object' || typeof parsed.baseCapitalCents !== 'number') {
+              showToast('Invalid TRCKR backup file');
+              return;
+            }
+            appState = sanitizeState(parsed);
+            saveState();
+            renderUnitSwitch();
+            navigateTo('home');
+            showToast('Backup restored');
+          } catch (err) {
+            showToast('Failed to parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      // =====================================================================
+      // 12. MODALS (EDIT BASE CAPITAL & CONFIRMATION DIALOG)
+      // =====================================================================
+      function openBaseCapitalModal() {
+        byId('baseCapitalInput').value = appState.baseCapitalCents;
+        updateBaseCapitalPreview();
+        byId('baseCapitalModal').classList.remove('hidden');
+        setTimeout(function () { byId('baseCapitalInput').focus(); }, 60);
+      }
+
+      function closeBaseCapitalModal() {
+        byId('baseCapitalModal').classList.add('hidden');
+      }
+
+      function updateBaseCapitalPreview() {
+        var cents = parseFloat(byId('baseCapitalInput').value) || 0;
+        byId('baseCapitalUsdPreview').textContent = '≈ $' + (cents / 100).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + ' USD';
+      }
+
+      function handleBaseCapitalSubmit(e) {
+        e.preventDefault();
+        var val = parseFloat(byId('baseCapitalInput').value);
+        if (!Number.isFinite(val) || val < 0) return;
+        appState.baseCapitalCents = Math.round(val * 100) / 100;
+        saveState();
+        closeBaseCapitalModal();
+        renderApp();
+        showToast('Base capital updated');
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        byId('confirmTitle').textContent = title;
+        byId('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        byId('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        byId('confirmModal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      // =====================================================================
+      // 13. C2: DOM INTEGRITY SELF-TEST & EVENT BINDING
+      // =====================================================================
+      function selfTest() {
+        var requiredIds = [
+          'bootSplash', 'bootWaveFallback', 'bootVideoFrame', 'bootVideo', 'bootSubtitle',
+          'sidebarBackdrop', 'sidebarDrawer', 'closeSidebarBtn', 'openSidebarBtn', 'appShell',
+          'headerViewTitle', 'fxUnitToggleWrapper', 'unitCentBtn', 'unitUsdBtn', 'spotCurrencyBadge',
+          'view-home', 'homeTab-FX', 'homeTab-SPOT', 'homeFxContainer', 'homeSpotContainer',
+          'homeCurrentEquity', 'homeSecondaryUnit', 'homeNetReturnBadge', 'homeBaseCapital',
+          'editBaseCapitalBtn', 'homeRealizedPnl', 'calendarMonthlyNetBadge', 'calPrevBtn',
+          'calendarMonthLabel', 'calNextBtn', 'calendarGrid', 'calDayInspectPill',
+          'calDayInspectText', 'calDayInspectClear', 'homeSpotTotalValue',
+          'homeSpotHoldingsCount', 'homeSpotReturnBadge', 'homeSpotInvested', 'homeSpotRunningPnl',
+          'spotAllocationBar', 'spotAllocationLegend', 'homeSpotHoldingsList',
+          'view-log', 'executionForm', 'logInstrumentPills', 'logInstrumentInput',
+          'logBiasLongBtn', 'logBiasShortBtn', 'logDateInput', 'logPnlInput', 'logUsdPreview',
+          'logPolarityBtn', 'logRiskInput', 'logRPreview', 'logQuickTags', 'logNoteInput',
+          'view-spot-manage', 'addSpotForm', 'spotCategoryPills', 'spotNameInput',
+          'spotInvestedInput', 'spotCurrentInput', 'spotManageCountBadge', 'spotManageList',
+          'view-ledger', 'ledgerTotalBadge', 'ledgerSearchInput', 'ledgerBiasFilterGroup',
+          'ledgerInstrumentFilters', 'ledgerListContainer',
+          'view-equity', 'equityNetGrowthBadge', 'equityCurveSvgWrapper', 'equityPeakDisplay',
+          'equityMaxDdDisplay', 'equityBaseDisplay', 'equityNetDeltaDisplay',
+          'view-performance', 'perfExecutionCount', 'perfTimeframeGroup', 'perfPeriodStepper',
+          'perfPrevBtn', 'perfPeriodLabel', 'perfNextBtn', 'perfNetPnl', 'perfWinRate',
+          'perfRecord', 'perfProfitFactor', 'perfActiveDays', 'perfAvgDailyPnl', 'perfBestDay',
+          'perfWorstDay', 'perfRSampleFootnote', 'perfExpectancyR', 'perfAvgR', 'perfAvgWinR',
+          'perfAvgLossR', 'annualConsistencyActiveCount', 'annualHeatmapGrid',
+          'view-system', 'addInstrumentForm', 'newInstrumentInput', 'systemInstrumentChips',
+          'localBootVideoInput', 'bootVideoSourceLabel', 'exportBackupBtn', 'importBackupInput',
+          'loadSampleDataBtn', 'resetAllDataBtn',
+          'baseCapitalModal', 'closeBaseModalBtn', 'baseCapitalForm', 'baseCapitalInput',
+          'baseCapitalUsdPreview', 'cancelBaseModalBtn',
+          'spotActionModal', 'spotActionTitle', 'closeSpotModalBtn', 'spotActionSubtitle',
+          'spotActionForm', 'spotActionInputLabel', 'spotActionInput', 'cancelSpotModalBtn',
+          'confirmModal', 'confirmTitle', 'confirmMessage', 'cancelConfirmBtn', 'confirmActionBtn',
+          'toastBanner'
+        ];
+
+        var missing = requiredIds.filter(function (id) {
+          return !document.getElementById(id);
+        });
+
+        if (missing.length > 0) {
+          console.error('TRCKR MISSING DOM IDS:', missing);
+          showToast('⚠ Missing ID: ' + missing[0]);
+        }
+      }
+
+      function renderApp() {
+        if (currentView === 'home') renderHomeView();
+        else if (currentView === 'spot-manage') renderSpotManageView();
+        else if (currentView === 'ledger') renderLedgerView();
+        else if (currentView === 'equity') renderEquityView();
+        else if (currentView === 'performance') renderPerformanceView();
+        else if (currentView === 'system') renderSystemView();
+      }
+
+      function bindEvents() {
+        byId('openSidebarBtn').addEventListener('click', openSidebar);
+        byId('closeSidebarBtn').addEventListener('click', closeSidebar);
+        byId('sidebarBackdrop').addEventListener('click', closeSidebar);
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            var target = this.getAttribute('data-nav');
+            if (target) navigateTo(target);
+          });
+        }
+
+        byId('unitCentBtn').addEventListener('click', function () { setDisplayUnit('CENT'); });
+        byId('unitUsdBtn').addEventListener('click', function () { setDisplayUnit('USD'); });
+
+        byId('homeTab-FX').addEventListener('click', function () { setHomeMode('FX'); });
+        byId('homeTab-SPOT').addEventListener('click', function () { setHomeMode('SPOT'); });
+
+        byId('calPrevBtn').addEventListener('click', function () {
+          calendarMonthOffset -= 1;
+          renderCalendarGrid();
+        });
+        byId('calNextBtn').addEventListener('click', function () {
+          calendarMonthOffset += 1;
+          renderCalendarGrid();
+        });
+        byId('calendarGrid').addEventListener('click', function (e) {
+          var cell = e.target.closest('button[data-cal-date]');
+          if (!cell) return;
+          var dStr = cell.getAttribute('data-cal-date');
+          selectedCalendarDate = selectedCalendarDate === dStr ? null : dStr;
+          renderCalendarGrid();
+        });
+        byId('calDayInspectClear').addEventListener('click', function () {
+          selectedCalendarDate = null;
+          renderCalendarGrid();
+        });
+        byId('editBaseCapitalBtn').addEventListener('click', openBaseCapitalModal);
+
+        byId('closeBaseModalBtn').addEventListener('click', closeBaseCapitalModal);
+        byId('cancelBaseModalBtn').addEventListener('click', closeBaseCapitalModal);
+        byId('baseCapitalInput').addEventListener('input', updateBaseCapitalPreview);
+        byId('baseCapitalForm').addEventListener('submit', handleBaseCapitalSubmit);
+
+        // Log Execution Form
+        byId('executionForm').addEventListener('submit', handleExecutionSubmit);
+        byId('logInstrumentInput').addEventListener('input', function (e) {
+          renderLogInstrumentPills(e.target.value);
+        });
+        byId('logInstrumentPills').addEventListener('click', function (e) {
+          var pill = e.target.closest('button[data-inst-idx]');
+          if (!pill) return;
+          var idx = Number(pill.getAttribute('data-inst-idx'));
+          var sym = appState.instruments[idx];
+          if (sym) {
+            byId('logInstrumentInput').value = sym;
+            renderLogInstrumentPills(sym);
+          }
+        });
+        byId('logBiasLongBtn').addEventListener('click', function () { setLogBias('LONG'); });
+        byId('logBiasShortBtn').addEventListener('click', function () { setLogBias('SHORT'); });
+        byId('logPolarityBtn').addEventListener('click', function () {
+          logFormPolarity = logFormPolarity === 1 ? -1 : 1;
+          renderLogPolarityBtn();
+          updateLogPreviews();
+        });
+        byId('logPnlInput').addEventListener('input', updateLogPreviews);
+        byId('logRiskInput').addEventListener('input', updateLogPreviews);
+        byId('logQuickTags').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-tag]');
+          if (btn) byId('logNoteInput').value = btn.getAttribute('data-tag');
+        });
+
+        // Spot Manage Form & Delegated Card Buttons
+        byId('spotCategoryPills').addEventListener('click', function (e) {
+          var btn = e.target.closest('.spot-cat-btn');
+          if (btn) selectSpotCategory(btn.getAttribute('data-cat'));
+        });
+        byId('spotInvestedInput').addEventListener('input', function () {
+          var curInput = byId('spotCurrentInput');
+          if (!curInput.dataset.touched) curInput.value = this.value;
+        });
+        byId('spotCurrentInput').addEventListener('input', function () {
+          this.dataset.touched = 'true';
+        });
+        byId('addSpotForm').addEventListener('submit', handleAddSpotHolding);
+
+        byId('spotManageList').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-spot-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-spot-action');
+          var id = btn.getAttribute('data-holding-id');
+          if (!id) return;
+
+          if (action === 'UPDATE_VALUE' || action === 'TOP_UP') {
+            openSpotActionModal(id, action);
+          } else if (action === 'DELETE') {
+            openConfirmModal(
+              'Remove Spot Position?',
+              'This position will be removed from your Spot & Reksa Dana portfolio.',
+              function () {
+                appState.spotHoldings = appState.spotHoldings.filter(function (h) { return h.id !== id; });
+                saveState();
+                renderApp();
+                showToast('Position removed');
+              }
+            );
+          }
+        });
+
+        byId('closeSpotModalBtn').addEventListener('click', closeSpotActionModal);
+        byId('cancelSpotModalBtn').addEventListener('click', closeSpotActionModal);
+        byId('spotActionForm').addEventListener('submit', handleSpotActionSubmit);
+
+        // Ledger Filters (with 150ms debounced search) & Delete
+        byId('ledgerSearchInput').addEventListener('input', function () {
+          clearTimeout(ledgerSearchDebounceTimer);
+          ledgerSearchDebounceTimer = setTimeout(renderLedgerView, 150);
+        });
+        byId('ledgerBiasFilterGroup').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-bias]');
+          if (btn) {
+            ledgerBiasFilter = btn.getAttribute('data-bias');
+            renderLedgerView();
+          }
+        });
+        byId('ledgerInstrumentFilters').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-inst-filter]');
+          if (btn) {
+            ledgerInstrumentFilter = btn.getAttribute('data-inst-filter');
+            renderLedgerView();
+          }
+        });
+        byId('ledgerListContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-delete-exec-id]');
+          if (!btn) return;
+          var id = btn.getAttribute('data-delete-exec-id');
+          if (!id) return;
+          openConfirmModal(
+            'Remove Execution?',
+            'This closed trade will be deleted from your ledger and your equity will recalculate.',
+            function () {
+              appState.executions = appState.executions.filter(function (item) { return item.id !== id; });
+              saveState();
+              renderApp();
+              showToast('Execution removed');
+            }
+          );
+        });
+
+        // Performance Tabs & Stepper
+        byId('perfTimeframeGroup').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-tf]');
+          if (btn) {
+            perfTimeframe = btn.getAttribute('data-tf');
+            perfPeriodOffset = 0;
+            renderPerformanceView();
+          }
+        });
+        byId('perfPrevBtn').addEventListener('click', function () {
+          perfPeriodOffset -= 1;
+          renderPerformanceView();
+        });
+        byId('perfNextBtn').addEventListener('click', function () {
+          perfPeriodOffset += 1;
+          renderPerformanceView();
+        });
+
+        // System Controls
+        byId('addInstrumentForm').addEventListener('submit', handleAddInstrument);
+        byId('systemInstrumentChips').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-remove-inst]');
+          if (!btn) return;
+          var sym = btn.getAttribute('data-remove-inst');
+          if (appState.instruments.length <= 1) {
+            showToast('Keep at least 1 instrument');
+            return;
+          }
+          appState.instruments = appState.instruments.filter(function (item) { return item !== sym; });
+          saveState();
+          renderSystemView();
+          showToast(sym + ' removed');
+        });
+
+        byId('localBootVideoInput').addEventListener('change', handleLocalBootVideoSelect);
+        byId('exportBackupBtn').addEventListener('click', exportJsonBackup);
+        byId('importBackupInput').addEventListener('change', importJsonBackup);
+        byId('loadSampleDataBtn').addEventListener('click', function () {
+          openConfirmModal(
+            'Load Demo Portfolios?',
+            'This will replace your current FX and Spot data with sample demo records.',
+            function () {
+              appState.baseCapitalCents = 10000;
+              appState.executions = createDemoExecutions();
+              appState.spotHoldings = createDemoSpotHoldings();
+              saveState();
+              navigateTo('home');
+              showToast('Demo portfolios loaded');
+            }
+          );
+        });
+        byId('resetAllDataBtn').addEventListener('click', function () {
+          openConfirmModal(
+            'Clear All FX & Spot Data?',
+            'All recorded FX executions and Spot holdings will be permanently cleared so you can start fresh.',
+            function () {
+              appState.executions = [];
+              appState.spotHoldings = [];
+              saveState();
+              navigateTo('home');
+              showToast('All data cleared');
+            }
+          );
+        });
+
+        byId('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
+        byId('confirmActionBtn').addEventListener('click', function () {
+          if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+          closeConfirmModal();
+        });
+      }
+
+      // Boot Application safely with resilient try/catch
+      try {
+        loadState();
+        bindEvents();
+        selfTest();
+        renderUnitSwitch();
+        navigateTo('home');
+      } catch (bootErr) {
+        showToast('⚠ Init warning: ' + (bootErr && bootErr.message ? bootErr.message : 'Recovered'));
+        try {
+          var fallbackHome = byId('view-home');
+          if (fallbackHome) fallbackHome.classList.remove('hidden');
+        } catch (_) {}
+      }
+
+      initBootSequence();
+    })();
+  </script>
+</body>
+</html>
